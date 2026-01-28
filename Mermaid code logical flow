@@ -1,0 +1,63 @@
+graph TD
+    %% PHASE 0: DATA SETUP
+    subgraph Phase_0_Data
+        A[Patient Medical Data] -->|Encrypted Upload| B[IPFS Storage]
+        B -->|CID Generated| C[Hyperledger Ledger: Pointer + Chameleon Hash]
+    end
+
+    %% TRIGGER & INITIATION BRANCHING
+    C --> D{CONSENSUS INITIATION}
+    D -->|Path A: EHR Management| E[Redaction/Revocation Request]
+    D -->|Path B: Research Task| F[Federated Learning Round]
+
+    %% PHASE 1: RELIABLE SELECTION (AI-ZKP 1)
+    E & F --> G[AI Agent: DQN Inference]
+    G -->|Inputs: Node Metrics| H[ZKP 1: Reliability Proof]
+    H -->|Verified Logic| I[Candidate Leader Node]
+
+    %% PHASE 2: LEADERSHIP HANDSHAKE (ZKP 1.5)
+    I --> J[Identity/Stake Challenge]
+    J --> K[ZKP 1.5: Identity & Eligibility Proof]
+
+    %% PHASE 3: DUAL-PATH EXECUTION & ATTACKS
+    K -->|Authorized| L{Task Context?}
+    
+    %% Path A Execution
+    L -->|Redaction| M[Node applies Chameleon Trapdoor]
+    
+    %% Path B Execution (Attack Zone)
+    L -->|Training| N{Node Behavior}
+    N -->|Honest| O[Compute Valid Gradients]
+    N -->|Malicious| P[POISONING ATTACK: Distort Weights]
+
+    %% THE RESILIENCE FIREWALL
+    M & O & P --> Q[ZKP 2: RESILIENCE PROOF]
+
+    %% PHASE 4: THE GATEKEEPER BRANCHING
+    Q --> R{DOUBLE AUDIT GATE: <br/> Verify ZKP 1, 1.5, 2}
+    
+    R -->|PASS| S[COMMITMENT PHASE]
+    R -->|FAIL| T[REJECTION PHASE]
+
+    %% PHASE 5: FINALITY
+    subgraph Phase_5_Success_Finality
+        S --> S1[Update IPFS CID / Global Weights]
+        S1 --> S2[Finalize Ledger State]
+        S2 --> S3[Positive Reward to AI Agent]
+    end
+
+    %% PHASE 6: RECOVERY & ACTIVE RESILIENCE (THE UPDATED STACK)
+    subgraph Phase_6_Active_Resilience_Recovery
+        T --> T1[Slash Stake & Blacklist Malicious Node]
+        T1 --> T2[MACHINE UNLEARNING: Purge Poisoned Memory]
+        T2 --> T3[ZKP 3: Unlearning Proof]
+        T3 --> T4[Negative Penalty to AI Agent]
+        
+        %% THE RESILIENCE PROOF NODES
+        T4 --> T5[POLICY RECALIBRATION: Weight Shift to Avoid Attacker]
+        T5 --> T6[ADAPTIVE RE-ELECTION: Instant Pivot to Honest Leader]
+    end
+
+    %% LOOPS
+    S3 --> G
+    T6 --> G
