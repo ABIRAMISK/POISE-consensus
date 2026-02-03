@@ -1,0 +1,61 @@
+{
+  "inputs": [
+    {
+      "name": "threshold",
+      "public": true,
+      "type": "field"
+    },
+    {
+      "name": "ai_score",
+      "public": false,
+      "type": "field"
+    },
+    {
+      "name": "public_key",
+      "public": true,
+      "type": "array",
+      "components": {
+        "size": 2,
+        "type": "field"
+      }
+    },
+    {
+      "name": "signature_R",
+      "public": true,
+      "type": "array",
+      "components": {
+        "size": 2,
+        "type": "field"
+      }
+    },
+    {
+      "name": "signature_S",
+      "public": true,
+      "type": "field"
+    },
+    {
+      "name": "M0",
+      "public": true,
+      "type": "array",
+      "components": {
+        "size": 8,
+        "type": "u32"
+      }
+    },
+    {
+      "name": "M1",
+      "public": true,
+      "type": "array",
+      "components": {
+        "size": 8,
+        "type": "u32"
+      }
+    }
+  ],
+  "output": {
+    "type": "tuple",
+    "components": {
+      "elements": []
+    }
+  }
+}

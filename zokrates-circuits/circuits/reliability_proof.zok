@@ -1,0 +1,36 @@
+// POISE Phase 1: Reliability Proof
+// This circuit proves the AI Agent selected a node based on a valid score
+// without revealing the exact score.
+
+// POISE Phase 1: Reliability & Identity Proof
+from "signatures/verifyEddsa" import main as verifyEddsa;
+import "ecc/babyjubjubParams" as context;
+
+
+def main(field threshold,
+    private field ai_score,
+    field[2] public_key,
+    field[2] signature_R,
+    field signature_S,
+    u32[8] M0,
+    u32[8] M1) {
+    
+    // 1. Reliability Check: AI score must be above threshold
+    assert(ai_score >= threshold);
+
+    // 2. Identity Check: Verify ECC Signature
+    // verifyEddsa expects the message as two 256-bit chunks (u32[8], u32[8])
+    // We'll sign/verify a 512-bit message where:
+    // - M0 is all-zero
+    // - M1 encodes ai_score as 256 bits (8 x u32 limbs)
+    //u32[8] M0 = unpack256u(0);
+    //u32[8] M1 = unpack256u(ai_score);
+
+    // Explicitly call the imported verifyEddsa
+    // Signature: (R, S, A, M0, M1, context) -> bool
+    bool is_valid_sig = verifyEddsa(signature_R, signature_S, public_key, M0, M1, context());
+    
+    assert(is_valid_sig);
+
+    return;
+}

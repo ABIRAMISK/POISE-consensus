@@ -1,1 +1,13 @@
-node_modules/\n.env\n*.log\n*.tar.gz\nbin/
+node_modules/
+.env
+*.log
+*.tar.gz
+bin/
+
+# ZoKrates compiled artifacts (too large for GitHub)
+zokrates-circuits/circuits/out
+zokrates-circuits/circuits/out.r1cs
+zokrates-circuits/circuits/*.key
+zokrates-circuits/circuits/witness
+zokrates-circuits/circuits/*.wtns
+zokrates-circuits/circuits/proof.json
