@@ -1,13 +1,30 @@
-node_modules/
-.env
-*.log
-*.tar.gz
-bin/
+# Python Environment (Ignore local libraries)
+poise_env/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
 
-# ZoKrates compiled artifacts (too large for GitHub)
-zokrates-circuits/circuits/out
-zokrates-circuits/circuits/out.r1cs
-zokrates-circuits/circuits/*.key
-zokrates-circuits/circuits/witness
-zokrates-circuits/circuits/*.wtns
-zokrates-circuits/circuits/proof.json
+# ZoKrates Heavy Binaries (We keep only the keys we need)
+*.r1cs
+out
+witness
+*.wtns
+# Keep source code and verification parameters
+!reliability_proof.zok
+!resilience_proof.zok
+!reliability_verification.key
+!resilience_verification.key
+
+# Blockchain Temp Files
+fabric-network/fabric-samples/test-network/channel-artifacts/
+fabric-network/fabric-samples/test-network/organizations/
+*.pb
+*.json
+!latest_block.json
+!benchmark_summary.json
+
+# System specific
+.DS_Store
+Thumbs.db
+.vscode/

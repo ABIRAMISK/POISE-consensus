@@ -1,0 +1,17 @@
+// POISE Phase 3: Resilience Proof (The Mathematical Firewall)
+// This circuit verifies that hospital gradients are unpoisoned.
+// It checks if the sum of gradients stays within a "Safety Zone."
+
+def main(private field[5] gradients, field max_limit) {
+    
+    // 1. Integrity Check: Calculate the absolute sum of gradients
+    // Note: In ZKPs, we avoid complex loops for efficiency (ECC Scaling)
+    field absolute_sum = gradients[0] + gradients[1] + gradients[2] + gradients[3] + gradients[4];
+
+    // 2. Resilience Gate: Detect Poisoning
+    // If a malicious node injects a value like 999999, this assertion will fail.
+    // This is the "Firewall" that triggers the Negative Penalty.
+    assert(absolute_sum < max_limit);
+
+    return;
+}
