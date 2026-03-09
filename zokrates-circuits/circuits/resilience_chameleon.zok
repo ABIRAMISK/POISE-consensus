@@ -1,0 +1,17 @@
+// ZKP 2-B: Chameleon Integrity Proof
+// This proves the node found a valid collision without revealing the trapdoor key.
+
+def main(field g, field h, field m_old, field r_old, field m_new, private field r_new) {
+    
+    // Calculate Original Hash side
+    // Simplified: in real SNARKs, we use the BabyJubJub curve addition
+    field hash_old = (g * m_old) + (h * r_old);
+
+    // Calculate New Hash side (r_new is PRIVATE)
+    field hash_new = (g * m_new) + (h * r_new);
+
+    // Ensure the hash is identical (The Chameleon Property)
+    assert(hash_old == hash_new);
+
+    return;
+}
