@@ -7,28 +7,33 @@ class POISERewardSystem:
         self.beta = 50.0   # Weight for Security (ZKP Failure)
         self.gamma = 5.0   # Weight for System Load
 
-    def calculate_reward(self, zkp_status, latency, node_load):
-        """
-        Calculates the Reinforcement Learning Reward based on the 
-        POISE Mathematical Model: R = f(Integrity) + f(Efficiency)
-        """
-        
-        if zkp_status == "PASS":
-            # PHASE 5: SUCCESS PATH
-            # Reward node for being fast (1/latency) and having low load
-            efficiency_gain = self.alpha * (1.0 / (latency + 0.1)) 
-            load_bonus = self.gamma * (1.0 - node_load)
-            reward = efficiency_gain + load_bonus
-            print(f"[REWARD] +{reward:.2f} | Reasoning: Cryptographic Integrity Verified & High Efficiency.")
-        
-        else:
-            # PHASE 6: RECOVERY PATH (Poisoning Detected)
-            # Apply a heavy static penalty to force policy recalibration
-            reward = -self.beta
-            print(f"[PENALTY] {reward:.2f} | Reasoning: ZKP RESILIENCE PROOF FAILED. Poisoning detected.")
-            self.trigger_machine_unlearning()
-
-        return reward
+   def calculate_reward(self, zkp_status, latency, node_load):
+    """
+    POISE Multi-Objective Reward Function.
+    Evaluates Honest Efficiency (Latency + Load) vs. Cryptographic Security.
+    """
+    # 1. THE SECURITY BARRIER (BFT Logic)
+    if zkp_status == "FAIL":
+        print(f"[PENALTY] {-self.beta:.2f} | Reasoning: ZKP FIREWALL TRIGGERED.")
+        # Trigger the Machine Unlearning recovery rule (The Ph.D. novelty)
+        self.trigger_machine_unlearning() 
+        return -self.beta  # Massive negative reinforcement to train the brain to avoid this node
+    
+    # 2. THE EFFICIENCY DYNAMICS (QoS Logic)
+    # If ZKP passes, we evaluate how well this node actually performs
+    # self.alpha weights the importance of Speed (Latency)
+    # self.gamma weights the importance of Available Resources (Node Load)
+    
+    # Inverse latency prevents 'Division by Zero' and rewards fast responses
+    efficiency_bonus = self.alpha * (1.0 / (latency + 0.001)) 
+    
+    # Higher load results in a smaller bonus (favors idle/available nodes)
+    resource_bonus = self.gamma * (1.0 - node_load) 
+    
+    total_reward = efficiency_bonus + resource_bonus
+    
+    print(f"[REWARD] +{total_reward:.2f} | Context: Fast Proof + High Availability.")
+    return total_reward
 
     def trigger_machine_unlearning(self):
         """

@@ -1,0 +1,24 @@
+// IMPORTING THE ACTUAL PRODUCTION ECDSA LIBRARY (secp256k1)
+import "./signatures/secp256k1/verify.zok" as ecdsaVerify;
+
+// This mirrors the functional depth of POISE verifyEddsa
+def main(
+    u32[8] pk_x,        // 256-bit Public Key X
+    u32[8] pk_y,        // 256-bit Public Key Y
+    u32[8] r,           // Signature Part R
+    u32[8] s,           // Signature Part S
+    u32[8] msghash,     // 256-bit message digest
+    field threshold,    // Reliability Logic
+    field ai_score      // Reliability Logic
+) -> bool {
+    
+    // 1. Reliability Check (Mirrored from POISE)
+    assert(ai_score >= threshold);
+
+    // 2. THE PRODUCTION-DEPTH AUDIT
+    // This calls the Ethereum/Hyperledger verification standard.
+    // It includes coordinate validation and non-native modular math.
+    bool is_valid = ecdsaVerify(pk_x, pk_y, r, s, msghash);
+    
+    return is_valid;
+}

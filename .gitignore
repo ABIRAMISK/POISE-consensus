@@ -27,4 +27,4 @@ fabric-network/fabric-samples/test-network/organizations/
 # System specific
 .DS_Store
 Thumbs.db
-.vscode/
+.vscode/e

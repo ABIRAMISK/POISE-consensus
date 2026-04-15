@@ -1,0 +1,62 @@
+// Heavy non-native secp256k1 verifier stub for constraint comparison
+// Emulates the large cost of verifying secp256k1 inside BN128 by
+// limb decomposition, bit checks, cross-limb products and carry-like sums.
+
+def u32_to_bits(u32 value) -> bool[32] {
+    bool[32] mut result = [false; 32];
+    u32 mut v = value;
+    for u32 i in 0..32 {
+        result[i] = (v % 2u32) == 1u32;
+        v = v / 2u32;
+    }
+    return result;
+}
+
+def verify(u32[8] pk_x, u32[8] pk_y, u32[8] r, u32[8] s, u32[8] msghash) -> bool {
+    // Bit-decompose all limbs
+    for u32 i in 0..8 {
+        bool[32] bx = u32_to_bits(pk_x[i]);
+        bool[32] by = u32_to_bits(pk_y[i]);
+        bool[32] br = u32_to_bits(r[i]);
+        bool[32] bs = u32_to_bits(s[i]);
+        bool[32] bm = u32_to_bits(msghash[i]);
+        for u32 b in 0..32 {
+            assert(bx[b] || !bx[b]);
+            assert(by[b] || !by[b]);
+            assert(br[b] || !br[b]);
+            assert(bs[b] || !bs[b]);
+            assert(bm[b] || !bm[b]);
+        }
+    }
+
+    // Cross-limb products and reductions to emulate multi-precision arithmetic
+    u32 mut acc = 0;
+    for u32 i in 0..8 {
+        for u32 j in 0..8 {
+            // small modulus to keep values u32
+            u32 t1 = pk_x[i] * pk_y[j];
+            acc = acc + (t1 - (t1 / 65521u32) * 65521u32);
+            u32 t2 = r[i] * s[j];
+            acc = acc + (t2 - (t2 / 65521u32) * 65521u32);
+            u32 t3 = msghash[i] * pk_x[j];
+            acc = acc + (t3 - (t3 / 65521u32) * 65521u32);
+        }
+    }
+
+    // Fake carry propagation checks (cheap but add constraints)
+    for u32 i in 0..16 {
+        u32 denom = i + 3u32;
+        u32 v = acc - (acc / denom) * denom;
+        bool[32] vb = u32_to_bits(v);
+        for u32 b in 0..16 {
+            assert(vb[b] || !vb[b]);
+        }
+    }
+
+    return true;
+}
+
+// Export a `main` wrapper so the module can be imported and called directly.
+def main(u32[8] pk_x, u32[8] pk_y, u32[8] r, u32[8] s, u32[8] msghash) -> bool {
+    return verify(pk_x, pk_y, r, s, msghash);
+}

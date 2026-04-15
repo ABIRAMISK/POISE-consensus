@@ -47,49 +47,64 @@ class PoiseDQNAgent:
             self.epsilon *= self.epsilon_decay
 
 # --- DATA PRE-PROCESSING ---
+# ...existing code...
+
 def preprocess_benchmarks(file_path):
     with open(file_path, 'r') as f:
         data = json.load(f)
-    
+
+    if data:
+        print("[DEBUG] First entry keys:", list(data[0].keys()))
+
     states = []
     for entry in data:
-        # State Vector: [Proof_Time, Avg_CPU, Avg_Mem]
-        state = [
-            entry['Proof Time (s)'],
-            entry['Phase Stats']['compile']['Avg CPU (%)'],
-            entry['Phase Stats']['compile']['Avg Mem (MiB)']
-        ]
-        states.append(state)
+        try:
+            proof_time = float(entry.get('Mean Proof Time (s)', 0.0))
+            avg_cpu    = float(entry.get('Avg CPU (%)', 0.0))
+            peak_mem   = float(entry.get('Peak Mem (MiB)', 0.0))
+
+            state = [proof_time, avg_cpu, peak_mem]
+            states.append(state)
+
+            print(f"[INFO] Loaded: {entry.get('Algorithm')} | "
+                  f"{entry.get('Parameter')} | "
+                  f"ProofTime={proof_time}s | CPU={avg_cpu}% | Mem={peak_mem}MiB")
+
+        except Exception as ex:
+            print(f"[WARNING] Skipping entry due to error: {ex}")
+            print(f"[WARNING] Entry was: {entry}")
+
+    if not states:
+        raise ValueError("[ERROR] No valid states could be parsed.")
+
     return np.array(states)
+
+# ...existing code...
 
 if __name__ == "__main__":
     print("[DQN] Initializing AI Intelligence Tier...")
-    
-    # Load your real benchmark data
+
     raw_states = preprocess_benchmarks("../baselines/benchmark_summary.json")
     num_nodes = len(raw_states)
-    
-    # Initialize Agent (State is 3 metrics, Actions is picking 1 of N nodes)
+
     agent = PoiseDQNAgent(state_size=3, action_size=num_nodes)
-    
-    # Simulation: 50 Training Episodes
+
     for e in range(50):
-        # Pick a random starting state
         current_node_idx = random.randrange(num_nodes)
         state = raw_states[current_node_idx].reshape(1, 3)
-        
-        # AI selects a leader
+
         action = agent.act(state)
-        
-        # Logic: Reward if it picks an ECC node (Node 0 or 1 in your JSON)
-        # and penalize if it picks RSA (Node 2 or 3)
-        reward = 10 if action < 2 else -50
-        
+
+        # Reward ECC nodes (index 0=BabyJubJub, index 2=secp256k1), penalize RSA (index 1)
+        algorithm = json.load(open("../baselines/benchmark_summary.json"))[action]['Algorithm']
+        reward = 10 if algorithm == 'ECC' else -50
+
         next_state = raw_states[action].reshape(1, 3)
         agent.memory.append((state, action, reward, next_state, False))
-        
+
         if e % 10 == 0:
-            print(f"Episode: {e}/50 | Selected Node: {action} | Reward: {reward} | Epsilon: {agent.epsilon:.2f}")
+            print(f"Episode: {e}/50 | Selected Node: {action} | "
+                  f"Algorithm: {algorithm} | Reward: {reward} | Epsilon: {agent.epsilon:.2f}")
             agent.train()
 
     print("[DQN] Training Complete. AI Agent now prioritizes ECC-based nodes.")

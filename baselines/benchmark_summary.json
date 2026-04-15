@@ -1,174 +1,32 @@
 [
   {
     "Algorithm": "ECC",
-    "Parameter": "SECP256R1",
-    "Proof Time (s)": 25.323878049850464,
-    "Phase Stats": {
-      "compile": {
-        "Peak Mem (MiB)": 136.2,
-        "Avg Mem (MiB)": 68.57265625,
-        "Peak CPU (%)": 71.74,
-        "Avg CPU (%)": 40.074999999999996,
-        "Samples": 2
-      },
-      "witness": {
-        "Peak Mem (MiB)": 9.387,
-        "Avg Mem (MiB)": 9.387,
-        "Peak CPU (%)": 28.43,
-        "Avg CPU (%)": 28.43,
-        "Samples": 1
-      },
-      "setup": {
-        "Peak Mem (MiB)": 47.6,
-        "Avg Mem (MiB)": 47.6,
-        "Peak CPU (%)": 58.87,
-        "Avg CPU (%)": 58.87,
-        "Samples": 1
-      },
-      "proof": {
-        "Peak Mem (MiB)": 62.84,
-        "Avg Mem (MiB)": 41.765,
-        "Peak CPU (%)": 32.14,
-        "Avg CPU (%)": 16.075,
-        "Samples": 2
-      },
-      "verify": {
-        "Peak Mem (MiB)": 21.74,
-        "Avg Mem (MiB)": 21.74,
-        "Peak CPU (%)": 0.01,
-        "Avg CPU (%)": 0.01,
-        "Samples": 1
-      }
-    },
-    "Log File": "zkp_resource_profile_ECC_SECP256R1.json"
+    "Parameter": "BabyJubJub (POISE)",
+    "File": "reliability_proof.zok",
+    "Mean Proof Time (s)": 18.6309,
+    "Std Dev Time": 2.0344,
+    "Avg CPU (%)": 23.93,
+    "Peak Mem (MiB)": 657.57,
+    "Total Runs": 20
+  },
+  {
+    "Algorithm": "RSA",
+    "Parameter": "2048 (Mirror)",
+    "File": "rsa_complexity.zok",
+    "Mean Proof Time (s)": 20.9407,
+    "Std Dev Time": 2.3279,
+    "Avg CPU (%)": 25.12,
+    "Peak Mem (MiB)": 459.39,
+    "Total Runs": 20
   },
   {
     "Algorithm": "ECC",
-    "Parameter": "SECP384R1",
-    "Proof Time (s)": 22.991600275039673,
-    "Phase Stats": {
-      "compile": {
-        "Peak Mem (MiB)": 140.0,
-        "Avg Mem (MiB)": 70.419921875,
-        "Peak CPU (%)": 85.16,
-        "Avg CPU (%)": 43.83,
-        "Samples": 2
-      },
-      "witness": {
-        "Peak Mem (MiB)": 0.68359375,
-        "Avg Mem (MiB)": 0.68359375,
-        "Peak CPU (%)": 29.87,
-        "Avg CPU (%)": 29.87,
-        "Samples": 1
-      },
-      "setup": {
-        "Peak Mem (MiB)": 41.46,
-        "Avg Mem (MiB)": 41.46,
-        "Peak CPU (%)": 99.73,
-        "Avg CPU (%)": 99.73,
-        "Samples": 1
-      },
-      "proof": {
-        "Peak Mem (MiB)": 72.69,
-        "Avg Mem (MiB)": 72.69,
-        "Peak CPU (%)": 36.56,
-        "Avg CPU (%)": 36.56,
-        "Samples": 1
-      },
-      "verify": {
-        "Peak Mem (MiB)": 0.96875,
-        "Avg Mem (MiB)": 0.96875,
-        "Peak CPU (%)": 0.01,
-        "Avg CPU (%)": 0.01,
-        "Samples": 1
-      }
-    },
-    "Log File": "zkp_resource_profile_ECC_SECP384R1.json"
-  },
-  {
-    "Algorithm": "RSA",
-    "Parameter": 2048,
-    "Proof Time (s)": 23.217236042022705,
-    "Phase Stats": {
-      "compile": {
-        "Peak Mem (MiB)": 139.4,
-        "Avg Mem (MiB)": 70.0515625,
-        "Peak CPU (%)": 82.39,
-        "Avg CPU (%)": 42.065,
-        "Samples": 2
-      },
-      "witness": {
-        "Peak Mem (MiB)": 0.90234375,
-        "Avg Mem (MiB)": 0.90234375,
-        "Peak CPU (%)": 25.69,
-        "Avg CPU (%)": 25.69,
-        "Samples": 1
-      },
-      "setup": {
-        "Peak Mem (MiB)": 40.53,
-        "Avg Mem (MiB)": 40.53,
-        "Peak CPU (%)": 62.35,
-        "Avg CPU (%)": 62.35,
-        "Samples": 1
-      },
-      "proof": {
-        "Peak Mem (MiB)": 50.19,
-        "Avg Mem (MiB)": 50.19,
-        "Peak CPU (%)": 34.79,
-        "Avg CPU (%)": 34.79,
-        "Samples": 1
-      },
-      "verify": {
-        "Peak Mem (MiB)": 0.89453125,
-        "Avg Mem (MiB)": 0.89453125,
-        "Peak CPU (%)": 0.01,
-        "Avg CPU (%)": 0.01,
-        "Samples": 1
-      }
-    },
-    "Log File": "zkp_resource_profile_RSA_2048.json"
-  },
-  {
-    "Algorithm": "RSA",
-    "Parameter": 4096,
-    "Proof Time (s)": 23.68381118774414,
-    "Phase Stats": {
-      "compile": {
-        "Peak Mem (MiB)": 139.6,
-        "Avg Mem (MiB)": 70.192578125,
-        "Peak CPU (%)": 81.45,
-        "Avg CPU (%)": 41.775,
-        "Samples": 2
-      },
-      "witness": {
-        "Peak Mem (MiB)": 0.88671875,
-        "Avg Mem (MiB)": 0.88671875,
-        "Peak CPU (%)": 27.24,
-        "Avg CPU (%)": 27.24,
-        "Samples": 1
-      },
-      "setup": {
-        "Peak Mem (MiB)": 42.5,
-        "Avg Mem (MiB)": 42.5,
-        "Peak CPU (%)": 47.49,
-        "Avg CPU (%)": 47.49,
-        "Samples": 1
-      },
-      "proof": {
-        "Peak Mem (MiB)": 50.62,
-        "Avg Mem (MiB)": 50.62,
-        "Peak CPU (%)": 34.73,
-        "Avg CPU (%)": 34.73,
-        "Samples": 1
-      },
-      "verify": {
-        "Peak Mem (MiB)": 0.84375,
-        "Avg Mem (MiB)": 0.84375,
-        "Peak CPU (%)": 0.01,
-        "Avg CPU (%)": 0.01,
-        "Samples": 1
-      }
-    },
-    "Log File": "zkp_resource_profile_RSA_4096.json"
+    "Parameter": "secp256k1 (Industry)",
+    "File": "ecdsa_complexity.zok",
+    "Mean Proof Time (s)": 7.0623,
+    "Std Dev Time": 0.5338,
+    "Avg CPU (%)": 24.55,
+    "Peak Mem (MiB)": 217.87,
+    "Total Runs": 20
   }
 ]

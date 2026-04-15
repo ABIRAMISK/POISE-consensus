@@ -1,0 +1,26 @@
+// Moderate-cost SHA-256 stand-in used for fair comparisons.
+// Not a real SHA-256 implementation — emulates hashing cost by
+// bit-decomposing inputs and performing several mix/mul rounds.
+import "utils/casts/u32_to_bits" as to_bits;
+
+def sha256(field[2] preimage) -> field[2] {
+    field a = preimage[0];
+    field b = preimage[1];
+
+    // Decompose to force boolean constraints
+    bool[32] abits = to_bits(u32(a % 4294967296));
+    bool[32] bbits = to_bits(u32(b % 4294967296));
+    for u32 i in 0..32 {
+        assert(abits[i] || !abits[i]);
+        assert(bbits[i] || !bbits[i]);
+    }
+
+    // Simple mixing rounds to emulate compression
+    field x = a + 3 * b + 7;
+    for u32 r in 0..8 {
+        x = x * (r + 2) + (a ^ b);
+    }
+
+    field[2] out = [x + a, x * (b + 1) + 1];
+    return out;
+}
