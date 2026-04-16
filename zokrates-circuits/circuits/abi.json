@@ -1,62 +1,24 @@
 {
   "inputs": [
     {
-      "name": "pk_x",
-      "public": true,
+      "name": "gradients",
+      "public": false,
       "type": "array",
       "components": {
-        "size": 8,
-        "type": "u32"
+        "size": 5,
+        "type": "field"
       }
     },
     {
-      "name": "pk_y",
-      "public": true,
-      "type": "array",
-      "components": {
-        "size": 8,
-        "type": "u32"
-      }
-    },
-    {
-      "name": "r",
-      "public": true,
-      "type": "array",
-      "components": {
-        "size": 8,
-        "type": "u32"
-      }
-    },
-    {
-      "name": "s",
-      "public": true,
-      "type": "array",
-      "components": {
-        "size": 8,
-        "type": "u32"
-      }
-    },
-    {
-      "name": "msghash",
-      "public": true,
-      "type": "array",
-      "components": {
-        "size": 8,
-        "type": "u32"
-      }
-    },
-    {
-      "name": "threshold",
-      "public": true,
-      "type": "field"
-    },
-    {
-      "name": "ai_score",
+      "name": "max_limit",
       "public": true,
       "type": "field"
     }
   ],
   "output": {
-    "type": "bool"
+    "type": "tuple",
+    "components": {
+      "elements": []
+    }
   }
 }

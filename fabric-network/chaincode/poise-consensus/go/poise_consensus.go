@@ -21,6 +21,14 @@ type AISelection struct {
 	ZKPProof  string `json:"zkpProof"` // This will be the content of our proof.json
 }
 
+// MedicalRecord represents the full medical record committed to the ledger
+type MedicalRecord struct {
+	NodeID    string `json:"nodeID"`
+	AIScore  int    `json:"aiScore"`
+	ZKPProof string `json:"zkpProof"`
+	MedicalCID string `json:"medicalCID"`
+}
+
 // VerifyAISelection is the "Double-Audit Gate"
 func (s *SmartContract) VerifyAISelection(ctx contractapi.TransactionContextInterface, payloadJSON string) error {
 	var payload AISelection
@@ -30,7 +38,8 @@ func (s *SmartContract) VerifyAISelection(ctx contractapi.TransactionContextInte
 	}
 
 	// --- THE AUDIT GATE LOGIC ---
-	
+
+
 	// 1. Technical Verification (Simulated ZKP check)
 	// In a full implementation, we use a Go-ZKP library to verify payload.ZKPProof 
 	// against our verification.key.
@@ -50,9 +59,25 @@ func (s *SmartContract) VerifyAISelection(ctx contractapi.TransactionContextInte
 		return fmt.Errorf("failed to update ledger: %v", err)
 	}
 
-	// 3. Feedback Loop - Reward Trigger
+	// 3. Store Medical Record with CID if present
+	// Check if there's a medicalCID in the payload for CheXmask integration
+	var record MedicalRecord
+	if err := json.Unmarshal([]byte(payloadJSON), &record); err == nil {
+		if record.MedicalCID != "" {
+			// Store by CID for querying later
+			cidKey := fmt.Sprintf("CID_%s", record.MedicalCID)
+			err = ctx.GetStub().PutState(cidKey, []byte(payloadJSON))
+			if err != nil {
+				fmt.Printf("Warning: failed to store CID record: %v\n", err)
+			} else {
+				fmt.Printf("POISE: Stored medical record with CID %s\n", record.MedicalCID)
+			}
+		}
+	}
+
+	// 4. Feedback Loop - Reward Trigger
 	ctx.GetStub().SetEvent("SelectionSuccess", []byte(payload.NodeID))
-	
+
 	fmt.Printf("POISE SUCCESS: Node %s authorized as leader with AI Score %d\n", payload.NodeID, payload.AIScore)
 	return nil
 }
@@ -139,4 +164,19 @@ func (s *SmartContract) RedactRecord(ctx contractapi.TransactionContextInterface
 
 	fmt.Printf("POISE REDACTION: Record for %s has been successfully scrubbed.\n", nodeID)
 	return nil
+}
+
+// ReadRecord retrieves a medical record by CID from the ledger
+func (s *SmartContract) ReadRecord(ctx contractapi.TransactionContextInterface, cid string) (string, error) {
+	cidKey := fmt.Sprintf("CID_%s", cid)
+	recordBytes, err := ctx.GetStub().GetState(cidKey)
+	if err != nil {
+		return "", fmt.Errorf("failed to read record from ledger: %v", err)
+	}
+	if recordBytes == nil {
+		return fmt.Sprintf("No record found for CID: %s", cid), nil
+	}
+
+	// Return the JSON record as string
+	return string(recordBytes), nil
 }

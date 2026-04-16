@@ -2,8 +2,9 @@ import json
 import time
 import numpy as np
 import random
-from ai_agent.poise_dqn_agent import PoiseDQNAgent, preprocess_benchmarks
-from ai_agent.poise_reward_system import POISERewardSystem
+# Update these paths to match your actual module locations
+# from ai_agent.poise_dqn_agent import PoiseDQNAgent, preprocess_benchmarks
+# from ai_agent.poise_reward_system import POISERewardSystem
 
 class PoiseStressTester:
     def __init__(self, total_rounds=50):
