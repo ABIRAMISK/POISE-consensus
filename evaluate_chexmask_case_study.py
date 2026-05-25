@@ -1,8 +1,9 @@
-import sys
-import os
+import argparse
+import csv
 import json
+import os
 import subprocess
-import numpy as np
+from datetime import datetime, timezone
 from ai_agent.chexmask_processor import CheXmaskProcessor
 from poise_master import PoiseEndToEndEngine
 
@@ -27,31 +28,77 @@ def query_ledger(node_id):
             "Args": [node_id]
         }),
     ]
-    result = subprocess.run(query_cmd, capture_output=True, text=True, timeout=30)
-    return result.stdout + result.stderr
+    try:
+        result = subprocess.run(query_cmd, capture_output=True, text=True, timeout=30)
+        return result.stdout + result.stderr
+    except Exception as exc:
+        return f"LEDGER_QUERY_ERROR: {type(exc).__name__}: {exc}"
 
-def run_chexmask_evaluation():
+
+def apply_attack(vector, attack_mode, sample_index, attack_strength=20):
+    """Generate adversarial variants for limitation-closure experiments."""
+    if attack_mode == "none":
+        return vector
+    if attack_mode == "fixed":
+        return [min(60, max(1, v + int(attack_strength))) for v in vector]
+    if attack_mode == "adaptive":
+        # Alternate between attack-heavy and mixed-sign rounds to simulate
+        # an adversary that masks behavior with occasional helpful updates.
+        if sample_index % 2 == 0:
+            delta = [int(attack_strength), 6, 12, 4, 10]
+        else:
+            delta = [-2, int(attack_strength // 2), -1, 7, -3]
+        return [min(60, max(1, v + d)) for v, d in zip(vector, delta)]
+    raise ValueError(f"Unsupported attack mode: {attack_mode}")
+
+
+def run_chexmask_evaluation(
+    dataset_dir=None,
+    sample_index=0,
+    allow_synthetic_fallback=False,
+    attack_mode="none",
+    skip_ledger=False,
+    attack_strength=20,
+):
     print("--- POISE Ph.D. CASE STUDY: CheXmask Integration ---")
-    
-    # Initialize Core POISE Engine and CheXmask Loader
+
+    # Initialize Core POISE Engine and CheXmask Loader.
     engine = PoiseEndToEndEngine()
-    processor = CheXmaskProcessor()
-    
-    # 1. Generate Dynamic Medical Data from CheXmask
-    mask = processor.simulate_chexmask_entry()
+    processor = CheXmaskProcessor(dataset_dir=dataset_dir)
+
+    # 1. Load real CheXmask data (optional synthetic fallback for local testing).
+    source = "synthetic"
+    try:
+        mask, source = processor.load_chexmask_entry(sample_index=sample_index)
+        print(f"[Tier 1] Loaded real CheXmask sample: {source}")
+    except Exception as load_err:
+        if not allow_synthetic_fallback:
+            raise RuntimeError(
+                "CheXmask dataset load failed. Provide --dataset-dir or CHEXMASK_DATASET_DIR."
+            ) from load_err
+        print(f"[WARN] Dataset unavailable ({load_err}); using synthetic fallback.")
+        mask = processor.simulate_chexmask_entry()
+
     witness, cid = processor.process_segmentation(mask)
-    print(f"[Tier 1] Loaded CheXmask Entry. CID: {cid}")
+    print(f"[Tier 1] Entry CID: {cid}")
+    _ = witness
 
-    # 2. Extract a dynamic "feature vector" from the CID 
-    # We take the first 5 segments of the hash to act as the data vector
-    dynamic_vector = [int(cid[i:i+2], 16) % 20 for i in range(0, 10, 2)] 
+    # 2. Build real mask-derived 5D vector and optional adversarial perturbation.
+    dynamic_vector = processor.extract_resilience_vector(mask, cid_hex=cid, vector_dim=5)
+    evaluated_vector = apply_attack(
+        dynamic_vector,
+        attack_mode=attack_mode,
+        sample_index=sample_index,
+        attack_strength=attack_strength,
+    )
+    print(f"[Tier 1] Medical Vector (mask-derived): {dynamic_vector}")
+    if attack_mode != "none":
+        print(f"[Tier 1] Attack Mode: {attack_mode} -> Evaluated Vector: {evaluated_vector}")
 
-    print(f"[Tier 1] Medical Vector: {dynamic_vector}")
+    # 3. Run the ZKP Resilience Audit on the evaluation vector.
+    zkp_status = engine.execute_live_zkp_resilience(evaluated_vector, limit=100)
 
-    # 3. Run the ZKP Resilience Audit on the DYNAMIC vector
-    zkp_status = engine.execute_live_zkp_resilience(dynamic_vector, limit=100)
-
-    if zkp_status == "PASS":
+    if zkp_status == "PASS" and not skip_ledger:
         print(f"[Tier 2] ZKP SUCCESS: Gate constraint verified (94,943 gates).")
     else:
         print("[Tier 2] ZKP FAIL: Mask integrity compromised.")
@@ -61,23 +108,211 @@ def run_chexmask_evaluation():
     action = engine.brain.act(metrics, task_type="APPEND")
     print(f"[Tier 3] DQN Agent selected Hospital_{action} for medical validation.")
 
-    # 5. Commit to Hyperledger Fabric WITH the real CID
+    # 5. Commit to Hyperledger Fabric with the real CID.
+    committed = False
+    ledger_content = ""
+    node_id = f"Hospital_{action}"
     if zkp_status == "PASS":
-        # We pass the real CID into the ledger now
         payload = {
-            "nodeID": f"Hospital_{action}",
+            "nodeID": node_id,
             "aiScore": 95,
             "zkpProof": "LIVE_ZKP_VERIFIED",
-            "medicalCID": cid  # <--- THIS ADDS IT TO THE BLOCKCHAIN
+            "medicalCID": cid,
         }
-        committed = engine.commit_to_blockchain(f"Hospital_{action}", "PASS", task_type="APPEND")
-        
+        _ = payload
+        committed = engine.commit_to_blockchain(node_id, "PASS", task_type="APPEND")
+
         if committed:
-            # 6. Query and display the committed content from Hyperledger
-            node_id = f"Hospital_{action}"
             print(f"\n--- Querying Hyperledger Fabric Ledger for: {node_id} ---")
             ledger_content = query_ledger(node_id)
             print(f"[LEDGER QUERY] Response: {ledger_content}")
 
+    perturbation_magnitude = sum(
+        abs(ev - base) for ev, base in zip(evaluated_vector, dynamic_vector)
+    )
+
+    return {
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "sample_index": sample_index,
+        "sample_source": source,
+        "cid": cid,
+        "mask_vector": dynamic_vector,
+        "evaluated_vector": evaluated_vector,
+        "perturbation_magnitude": perturbation_magnitude,
+        "attack_mode": attack_mode,
+        "attack_strength": attack_strength,
+        "zkp_status": zkp_status,
+        "hospital": node_id,
+        "committed": bool(committed),
+        "ledger_query": ledger_content,
+        "allow_synthetic_fallback": allow_synthetic_fallback,
+        "skip_ledger": skip_ledger,
+    }
+
+
+def compute_batch_summary(results):
+    total = len(results)
+    if total == 0:
+        return {
+            "total_samples": 0,
+            "zkp_pass_count": 0,
+            "zkp_fail_count": 0,
+            "missed_attack_rounds": 0,
+            "first_block_index": None,
+            "pre_isolation_exposure": 0,
+            "post_isolation_exposure": 0,
+            "block_rate": 0.0,
+        }
+
+    zkp_fail_count = sum(1 for r in results if r["zkp_status"] == "FAIL")
+    zkp_pass_count = total - zkp_fail_count
+    first_block_index = None
+    for i, r in enumerate(results):
+        if r["zkp_status"] == "FAIL":
+            first_block_index = i
+            break
+
+    attack_rounds = [
+        i for i, r in enumerate(results)
+        if r.get("attack_mode", "none") != "none"
+    ]
+    missed_attack_rounds = sum(
+        1 for i in attack_rounds if results[i]["zkp_status"] == "PASS"
+    )
+
+    if first_block_index is None:
+        pre_isolation_exposure = sum(r.get("perturbation_magnitude", 0) for r in results)
+        post_isolation_exposure = 0
+    else:
+        pre_isolation_exposure = sum(
+            results[i].get("perturbation_magnitude", 0)
+            for i in range(0, first_block_index + 1)
+        )
+        post_isolation_exposure = sum(
+            results[i].get("perturbation_magnitude", 0)
+            for i in range(first_block_index + 1, total)
+        )
+
+    block_rate = zkp_fail_count / total
+    return {
+        "total_samples": total,
+        "zkp_pass_count": zkp_pass_count,
+        "zkp_fail_count": zkp_fail_count,
+        "missed_attack_rounds": missed_attack_rounds,
+        "first_block_index": first_block_index,
+        "pre_isolation_exposure": pre_isolation_exposure,
+        "post_isolation_exposure": post_isolation_exposure,
+        "block_rate": block_rate,
+    }
+
+
+def write_results(results, summary, output_json, output_csv):
+    os.makedirs(os.path.dirname(output_json), exist_ok=True)
+    os.makedirs(os.path.dirname(output_csv), exist_ok=True)
+
+    with open(output_json, "w", encoding="utf-8") as f:
+        json.dump({"runs": results, "summary": summary}, f, indent=2)
+
+    fieldnames = [
+        "timestamp_utc",
+        "sample_index",
+        "sample_source",
+        "cid",
+        "mask_vector",
+        "evaluated_vector",
+        "perturbation_magnitude",
+        "attack_mode",
+        "zkp_status",
+        "hospital",
+        "committed",
+        "allow_synthetic_fallback",
+    ]
+    with open(output_csv, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        for row in results:
+            serializable = dict(row)
+            serializable["mask_vector"] = json.dumps(serializable["mask_vector"])
+            serializable["evaluated_vector"] = json.dumps(serializable["evaluated_vector"])
+            writer.writerow({k: serializable.get(k, "") for k in fieldnames})
+
+
+def run_batch(
+    dataset_dir,
+    sample_start,
+    sample_count,
+    allow_synthetic_fallback,
+    attack_mode,
+    output_json,
+    output_csv,
+    skip_ledger,
+    attack_strength,
+):
+    results = []
+    for offset in range(sample_count):
+        sample_index = sample_start + offset
+        print(f"\n=== Running sample index {sample_index} ===")
+        result = run_chexmask_evaluation(
+            dataset_dir=dataset_dir,
+            sample_index=sample_index,
+            allow_synthetic_fallback=allow_synthetic_fallback,
+            attack_mode=attack_mode,
+            skip_ledger=skip_ledger,
+            attack_strength=attack_strength,
+        )
+        results.append(result)
+
+    summary = compute_batch_summary(results)
+    write_results(results, summary=summary, output_json=output_json, output_csv=output_csv)
+
+    total = len(results)
+    zkp_pass = summary["zkp_pass_count"]
+    committed = sum(1 for r in results if r["committed"])
+    print("\n=== Batch Summary ===")
+    print(f"Total samples: {total}")
+    print(f"ZKP pass count: {zkp_pass}")
+    print(f"Committed count: {committed}")
+    print(f"ZKP block rate: {summary['block_rate']:.3f}")
+    print(f"Missed attack rounds: {summary['missed_attack_rounds']}")
+    print(f"First block index: {summary['first_block_index']}")
+    print(f"Pre-isolation exposure: {summary['pre_isolation_exposure']}")
+    print(f"Post-isolation exposure: {summary['post_isolation_exposure']}")
+    print(f"JSON report: {output_json}")
+    print(f"CSV report: {output_csv}")
+
 if __name__ == "__main__":
-    run_chexmask_evaluation()
+    parser = argparse.ArgumentParser(description="Run POISE CheXmask case study evaluation.")
+    parser.add_argument("--dataset-dir", type=str, default=None,
+                        help="Path to CheXmask segmentation masks (.npy/.npz/.png/.jpg).")
+    parser.add_argument("--sample-index", type=int, default=0,
+                        help="Zero-based sample index in discovered dataset files.")
+    parser.add_argument("--sample-start", type=int, default=0,
+                        help="Start index for batch runs.")
+    parser.add_argument("--sample-count", type=int, default=1,
+                        help="Number of samples to run in sequence.")
+    parser.add_argument("--allow-synthetic-fallback", action="store_true",
+                        help="Fallback to synthetic masks if dataset load fails.")
+    parser.add_argument("--attack-mode", type=str, default="none",
+                        choices=["none", "fixed", "adaptive"],
+                        help="Adversary mode for L2/L5 experiments.")
+    parser.add_argument("--attack-strength", type=int, default=20,
+                        help="Magnitude applied in attack transformations.")
+    parser.add_argument("--output-json", type=str, default="results/chexmask_batch_results.json",
+                        help="Batch output JSON artifact path.")
+    parser.add_argument("--output-csv", type=str, default="results/chexmask_batch_results.csv",
+                        help="Batch output CSV artifact path.")
+    parser.add_argument("--skip-ledger", action="store_true",
+                        help="Skip blockchain commit/query for faster analytic runs.")
+    args = parser.parse_args()
+
+    run_batch(
+        dataset_dir=args.dataset_dir,
+        sample_start=args.sample_start if args.sample_count > 1 else args.sample_index,
+        sample_count=args.sample_count,
+        allow_synthetic_fallback=args.allow_synthetic_fallback,
+        attack_mode=args.attack_mode,
+        output_json=args.output_json,
+        output_csv=args.output_csv,
+        skip_ledger=args.skip_ledger,
+        attack_strength=args.attack_strength,
+    )

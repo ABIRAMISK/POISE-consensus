@@ -9,6 +9,7 @@ import random
 import sys
 import queue
 from ai_agent.chameleon_engine import ChameleonHasher
+from ai_agent.chexmask_processor import CheXmaskProcessor
 
 # --- INITIALIZATION ---
 # This Queue simulates the "External World" triggers for your thesis storyboard.
@@ -73,6 +74,10 @@ class PoiseEndToEndEngine:
             
         self.brain = PoiseDQNAgent(state_size=3, action_size=4)
         self.judge = POISERewardSystem()
+        self.chexmask = CheXmaskProcessor()
+        self.allow_synthetic_fallback = os.environ.get("POISE_ALLOW_SYNTHETIC_FALLBACK", "0").lower() in {
+            "1", "true", "yes"
+        }
 
     def get_live_metrics(self):
         """Tier 1: Infrastructure Telemetry."""
@@ -276,15 +281,28 @@ class PoiseEndToEndEngine:
         node_id = f"Hospital_{action}"
         print(f"[AI] Strategy: Selecting {node_id} as Leader.")
 
-        # 2. DYNAMIC GRADIENT GENERATION (No longer hardcoded [1,2,1,0,1])
+        # 2. Build clinical vector from real CheXmask masks instead of synthetic random 5D values.
+        try:
+            mask, sample_path = self.chexmask.load_chexmask_entry(sample_index=round_id - 1)
+            _, cid = self.chexmask.process_segmentation(mask)
+            base_vector = self.chexmask.extract_resilience_vector(mask, cid_hex=cid, vector_dim=5)
+            print(f"[DATA] CheXmask sample loaded: {sample_path}")
+        except Exception as e:
+            if not self.allow_synthetic_fallback:
+                raise RuntimeError(
+                    "CheXmask dataset load failed in strict mode. Set CHEXMASK_DATASET_DIR or "
+                    "set POISE_ALLOW_SYNTHETIC_FALLBACK=1 for non-publication runs."
+                ) from e
+            print(f"[WARN] CheXmask dataset unavailable ({e}); using synthetic fallback.")
+            mask = self.chexmask.simulate_chexmask_entry()
+            _, cid = self.chexmask.process_segmentation(mask)
+            base_vector = self.chexmask.extract_resilience_vector(mask, cid_hex=cid, vector_dim=5)
+
         if simulate_attack:
-            # Generate a random attack vector that exceeds the ZKP limit (100)
-            # This ensures the 94,943 gate circuit actually has to do work
-            gradients = [random.randint(20, 60) for _ in range(5)]
-            print(f"[ATTACK] Dynamic Poisoning Attempt: {gradients} (Sum: {sum(gradients)})")
+            gradients = [min(60, v + 20) for v in base_vector]
+            print(f"[ATTACK] Poisoned Clinical Vector: {gradients} (Sum: {sum(gradients)})")
         else:
-            # Generate normal clinical gradients
-            gradients = [random.randint(1, 10) for _ in range(5)]
+            gradients = base_vector
             print(f"[DATA] Normal Clinical Vector: {gradients}")
 
         # 3. CHAMELEON HASH SIMULATION (For Redaction)
