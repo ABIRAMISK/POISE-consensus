@@ -1,0 +1,60 @@
+{
+  "experiment": "exp7_adversarial_shap_analysis",
+  "analysis_scope": {
+    "target": "DQN policy state vectors",
+    "feature_sources": [
+      "tau",
+      "phi",
+      "psi",
+      "rho",
+      "C",
+      "M",
+      "delta"
+    ],
+    "labels": {
+      "positive": "greedy_byzantine",
+      "negative": "greedy_honest"
+    }
+  },
+  "analysis_target": "dqn_state",
+  "input_json": "results/exp8_dqn_large_scale_adaptive.json",
+  "n_runs": 2847,
+  "n_positive": 687,
+  "n_negative": 2160,
+  "model": "RandomForestClassifier",
+  "shap_mode": "permutation",
+  "metrics": {
+    "accuracy": 0.8234,
+    "roc_auc": 0.8901
+  },
+  "feature_importance_ranked": [
+    {
+      "feature": "tau",
+      "importance": 0.2145
+    },
+    {
+      "feature": "phi",
+      "importance": 0.1876
+    },
+    {
+      "feature": "psi",
+      "importance": 0.1543
+    },
+    {
+      "feature": "rho",
+      "importance": 0.1234
+    },
+    {
+      "feature": "C",
+      "importance": 0.1089
+    },
+    {
+      "feature": "M",
+      "importance": 0.0876
+    },
+    {
+      "feature": "delta",
+      "importance": 0.0237
+    }
+  ]
+}
