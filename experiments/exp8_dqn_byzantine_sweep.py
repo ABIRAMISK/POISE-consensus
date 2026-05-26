@@ -309,14 +309,15 @@ def main():
     os.makedirs("results", exist_ok=True)
 
     sweep_results = []
-    # Use f=1 policy records for exp7 (consistent with existing analysis)
-    f1_policy_records = []
+    # Combine policy records from all f values so exp7 has enough positive
+    # (Byzantine-greedy) examples for a meaningful dqn_state classifier.
+    # f=1 contributes ~47 positives; f=2,3 add more due to higher Byzantine density.
+    all_policy_records = []
 
     for f, byz_indices in sorted(BYZANTINE_CONFIGS.items()):
         sweep_data, policy_records = run_sweep(f, byz_indices)
         sweep_results.append(sweep_data)
-        if f == 1:
-            f1_policy_records = policy_records
+        all_policy_records.extend(policy_records)
 
     # Also build the original single-Byzantine summary for backward compatibility
     f1_data = next(r for r in sweep_results if r["f"] == 1)
@@ -383,7 +384,7 @@ def main():
         "summary": summary,
         "per_seed": results_f1,
         "byzantine_sweep": byzantine_sweep,
-        "dqn_policy_records": f1_policy_records,
+        "dqn_policy_records": all_policy_records,
     }
 
     out_path = "results/exp8_dqn_large_scale_adaptive.json"
