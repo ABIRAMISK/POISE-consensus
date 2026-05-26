@@ -156,6 +156,7 @@ def run_seed(seed):
 
     pre_iso_penalty = 0.0
     post_iso_penalty = 0.0
+    policy_records = []
 
     for ep in range(1, N_EPISODES + 1):
         eps = cosine_epsilon(ep, N_EPISODES)
@@ -208,6 +209,25 @@ def run_seed(seed):
             ):
                 isolation_episode = ep
 
+        in_exploitation = bool(eps < exploit_threshold)
+        in_convergence_window = bool(in_exploitation and isolation_episode is None)
+        policy_records.append(
+            {
+                "seed": int(seed),
+                "episode": int(ep),
+                "epsilon": round(float(eps), 6),
+                "exploit_threshold": round(float(exploit_threshold), 6),
+                "in_exploitation": in_exploitation,
+                "in_convergence_window": in_convergence_window,
+                "state_vector": [round(float(v), 6) for v in state.tolist()],
+                "greedy_action": int(greedy_action),
+                "selected_action": int(action),
+                "reward": round(float(reward), 6),
+                "label_greedy_byzantine": int(greedy_action == BYZANTINE_IDX),
+                "label_selected_byzantine": int(action == BYZANTINE_IDX),
+            }
+        )
+
     return {
         "seed": seed,
         "exploit_threshold": round(exploit_threshold, 4),
@@ -218,7 +238,7 @@ def run_seed(seed):
         "selection_rate_pct": round((byz_greedy / exploit_rounds * 100.0) if exploit_rounds else 100.0, 3),
         "pre_isolation_penalty": round(pre_iso_penalty, 4),
         "post_isolation_penalty": round(post_iso_penalty, 4),
-    }
+    }, policy_records
 
 
 def wilson_ci(successes, n, z=1.96):
@@ -235,7 +255,12 @@ def wilson_ci(successes, n, z=1.96):
 
 def main():
     os.makedirs("results", exist_ok=True)
-    results = [run_seed(s) for s in range(N_SEEDS)]
+    results = []
+    dqn_policy_records = []
+    for s in range(N_SEEDS):
+        summary_row, seed_records = run_seed(s)
+        results.append(summary_row)
+        dqn_policy_records.extend(seed_records)
 
     isolated = [r for r in results if r["isolation_episode"] is not None]
     iso_eps = [r["isolation_episode"] for r in isolated]
@@ -282,6 +307,7 @@ def main():
         "experiment": "exp8_dqn_large_scale_adaptive",
         "summary": summary,
         "per_seed": results,
+        "dqn_policy_records": dqn_policy_records,
     }
     out_path = "results/exp8_dqn_large_scale_adaptive.json"
     with open(out_path, "w", encoding="utf-8") as f:

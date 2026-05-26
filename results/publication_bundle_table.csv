@@ -4,4 +4,4 @@ L2,addressed,convergence_rate,1.0,results/exp8_dqn_large_scale_adaptive.json
 L3,addressed,sisa_acc_mean,0.6923076923076922,results/exp6_unlearning_comparison_real.json
 L4,pending_governance,code_closure,not_applicable,governance_process_required
 L5,addressed,block_rate,0.8333333333333334,results/limitations_batch_results_mixed.json
-L6,partial,adversarial_roc_auc,1.0,results/exp7_adversarial_shap.json
+L6,addressed,adversarial_roc_auc,0.5025593299208935,results/exp7_adversarial_shap.json

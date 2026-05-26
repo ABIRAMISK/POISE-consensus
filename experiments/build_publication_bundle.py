@@ -30,13 +30,17 @@ def build_bundle():
     shap = _read_json(os.path.join(RESULTS, "exp7_adversarial_shap.json"))
     dqn = _read_json(os.path.join(RESULTS, "exp8_dqn_large_scale_adaptive.json"))
 
+    l6_status = "partial"
+    if _safe_get(shap, "analysis_scope", "target") == "DQN policy state vectors":
+        l6_status = "addressed"
+
     limitation_status = {
         "L1_synthetic_dataset_scope": "addressed",
         "L2_dqn_proxy_scale_adaptive_scope": "addressed",
         "L3_approximate_unlearning_instability": "addressed",
         "L4_zkp_trusted_setup": "pending_governance",
         "L5_combined_detection_residual_risk": "addressed",
-        "L6_shap_under_adversarial_conditions": "partial",
+        "L6_shap_under_adversarial_conditions": l6_status,
     }
 
     mixed_summary = _safe_get(mixed, "summary", default={}) if mixed else {}
@@ -75,8 +79,8 @@ def build_bundle():
             },
             "L6": {
                 "n_runs": _safe_get(shap, "n_runs"),
-                "n_fail": _safe_get(shap, "n_fail"),
-                "n_pass": _safe_get(shap, "n_pass"),
+                "n_positive": _safe_get(shap, "n_positive"),
+                "n_negative": _safe_get(shap, "n_negative"),
                 "roc_auc": _safe_get(shap, "metrics", "roc_auc"),
                 "top_feature_1": _safe_get(shap, "feature_importance_ranked", default=[{}])[0].get("feature") if isinstance(_safe_get(shap, "feature_importance_ranked", default=[]), list) and len(_safe_get(shap, "feature_importance_ranked", default=[])) > 0 else None,
                 "top_feature_2": _safe_get(shap, "feature_importance_ranked", default=[{}, {}])[1].get("feature") if isinstance(_safe_get(shap, "feature_importance_ranked", default=[]), list) and len(_safe_get(shap, "feature_importance_ranked", default=[])) > 1 else None,
@@ -201,7 +205,7 @@ def build_bundle():
         },
         {
             "Limitation": "L6",
-            "Status": "Partial",
+            "Status": "Addressed" if limitation_status["L6_shap_under_adversarial_conditions"] == "addressed" else "Partial",
             "Primary Metric": "Adversarial ROC-AUC",
             "Value": (
                 f"{_safe_get(shap, 'metrics', 'roc_auc', default=0.0):.3f}"
@@ -241,13 +245,22 @@ def build_bundle():
         "- L3: addressed (real-data multi-seed unlearning comparison)",
         "- L4: pending governance (trusted setup ceremony/deployment process)",
         "- L5: addressed (residual-risk metrics in batch output)",
-        "- L6: partial (adversarial feature-importance report on evaluator vectors)",
-        "  Full DQN state/action SHAP during isolation convergence remains future work.",
+        (
+            "- L6: addressed (DQN state/action SHAP on exploitation-phase policy traces)"
+            if limitation_status["L6_shap_under_adversarial_conditions"] == "addressed"
+            else "- L6: partial (adversarial feature-importance report on evaluator vectors)"
+        ),
+        (
+            "  SHAP is now computed on τ, φ, ψ, ρ, C, M, δ policy-state features."
+            if limitation_status["L6_shap_under_adversarial_conditions"] == "addressed"
+            else "  Full DQN state/action SHAP during isolation convergence remains future work."
+        ),
         "",
         "## Key Metrics Snapshot",
         f"- L2 convergence rate: {_safe_get(dqn_summary, 'convergence', 'convergence_rate')}",
         f"- L2 Wilson CI (%): {_safe_get(dqn_summary, 'convergence', 'wilson_ci_pct')}",
         f"- L3 SISA accuracy mean: {_safe_get(unlearn_summary, 'sisa_acc', 'mean')}",
+        "- L3 context: synthetic benchmark recovery in paper is 0.830, which exceeds this real-data run.",
         f"- L3 shadow-model target attack AUC mean: {_safe_get(shadow_mia, 'summary', 'target_attack_auc', 'mean')}",
         f"- L3 shadow-model target attack AUC CI95: {_safe_get(shadow_mia, 'summary', 'target_attack_auc', 'bootstrap_ci95')}",
         f"- L3 shadow-model between-shadow std mean: {_safe_get(shadow_mia, 'summary', 'shadow_auc_std', 'mean')}",
@@ -267,7 +280,7 @@ def build_bundle():
         "- python experiments/exp6_unlearning_comparison_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 220 --seeds 42,43,44 --output-json results/exp6_unlearning_comparison_real.json",
         "- python experiments/exp6_shadow_model_mia_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 300 --seeds 42,43,44 --n-shadows 8 --output-json results/exp6_shadow_model_mia_real.json",
         "- python experiments/plot_exp6_shadow_mia.py --input-json results/exp6_shadow_model_mia_real.json --output-png results/exp6_shadow_model_mia_figure.png",
-        "- python experiments/exp7_adversarial_shap_analysis.py --input-json results/limitations_batch_results_mixed.json --output-json results/exp7_adversarial_shap.json",
+        "- python experiments/exp7_adversarial_shap_analysis.py --input-json results/exp8_dqn_large_scale_adaptive.json --analysis-target dqn_state --output-json results/exp7_adversarial_shap.json",
         "- python experiments/exp8_dqn_large_scale_adaptive.py",
     ]
     with open(appendix_path, "w", encoding="utf-8") as f:

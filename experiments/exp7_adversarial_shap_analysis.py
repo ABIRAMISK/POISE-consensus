@@ -9,9 +9,13 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, roc_auc_score
 
 
-def _load_runs(input_json):
+def _load_json(input_json):
     with open(input_json, "r", encoding="utf-8") as f:
-        data = json.load(f)
+        return json.load(f)
+
+
+def _load_runs(input_json):
+    data = _load_json(input_json)
     if isinstance(data, list):
         return data
     if isinstance(data, dict) and "runs" in data:
@@ -19,7 +23,7 @@ def _load_runs(input_json):
     raise ValueError("Unsupported JSON format. Expected list or {'runs': [...]}.")
 
 
-def _rows_to_xy(runs):
+def _rows_to_xy_evaluator(runs):
     X = []
     y = []
     for row in runs:
@@ -35,10 +39,8 @@ def _rows_to_xy(runs):
                 eval_v,
                 diff_v,
                 np.array([
-                    float(np.sum(eval_v)),
                     float(np.sum(mask_v)),
                     float(np.sum(np.abs(diff_v))),
-                    float(row.get("perturbation_magnitude", np.sum(np.abs(diff_v)))),
                 ]),
             ]
         )
@@ -51,31 +53,74 @@ def _rows_to_xy(runs):
     return X, y
 
 
-def _feature_names(vector_dim):
+def _feature_names_evaluator(vector_dim):
     names = []
     for i in range(vector_dim):
         names.append(f"eval_v{i}")
     for i in range(vector_dim):
         names.append(f"delta_v{i}")
-    names.extend(["sum_eval", "sum_mask", "sum_abs_delta", "perturbation_magnitude"])
+    names.extend(["sum_mask", "sum_abs_delta"])
     return names
+
+
+def _rows_to_xy_dqn_state(input_json):
+    data = _load_json(input_json)
+    if not isinstance(data, dict) or "dqn_policy_records" not in data:
+        raise ValueError("Expected exp8 JSON with key 'dqn_policy_records'.")
+
+    records = data.get("dqn_policy_records", [])
+    X = []
+    y = []
+    for row in records:
+        if not row.get("in_exploitation", False):
+            continue
+        state_v = row.get("state_vector", [])
+        if not state_v or len(state_v) != 7:
+            continue
+        X.append(np.asarray(state_v, dtype=float))
+        y.append(int(row.get("label_greedy_byzantine", 0)))
+
+    if not X:
+        raise ValueError("No valid exploitation-phase DQN state rows found in input JSON.")
+
+    X = np.asarray(X, dtype=float)
+    y = np.asarray(y, dtype=int)
+    return X, y
+
+
+def _feature_names_dqn_state():
+    return ["tau", "phi", "psi", "rho", "C", "M", "delta"]
 
 
 def main():
     parser = argparse.ArgumentParser(
         description=(
-            "Adversarial SHAP/permutation analysis on evaluator vectors "
-            "(mask_vector/evaluated_vector) from POISE batch artifacts."
+            "Adversarial SHAP/permutation analysis. "
+            "Default target is DQN state vectors from exp8 policy traces."
         )
     )
-    parser.add_argument("--input-json", required=True, help="Path to evaluator JSON artifact.")
+    parser.add_argument("--input-json", required=True, help="Path to input artifact JSON.")
+    parser.add_argument(
+        "--analysis-target",
+        choices=["dqn_state", "evaluator"],
+        default="dqn_state",
+        help="Use dqn_state for policy-level SHAP, evaluator for legacy vector analysis.",
+    )
     parser.add_argument("--output-json", default="results/exp7_adversarial_shap.json", help="Output JSON path.")
     parser.add_argument("--seed", type=int, default=42, help="Random seed.")
     args = parser.parse_args()
 
-    runs = _load_runs(args.input_json)
-    X, y = _rows_to_xy(runs)
-    names = _feature_names(vector_dim=(X.shape[1] - 4) // 2)
+    if args.analysis_target == "dqn_state":
+        X, y = _rows_to_xy_dqn_state(args.input_json)
+        names = _feature_names_dqn_state()
+        positive_name = "greedy_byzantine"
+        negative_name = "greedy_honest"
+    else:
+        runs = _load_runs(args.input_json)
+        X, y = _rows_to_xy_evaluator(runs)
+        names = _feature_names_evaluator(vector_dim=(X.shape[1] - 2) // 2)
+        positive_name = "zkp_fail"
+        negative_name = "zkp_pass"
 
     if len(np.unique(y)) < 2:
         raise ValueError(
@@ -133,17 +178,15 @@ def main():
     out = {
         "experiment": "exp7_adversarial_shap_analysis",
         "analysis_scope": {
-            "target": "Evaluator feature vectors",
-            "feature_sources": ["mask_vector", "evaluated_vector", "delta", "aggregate sums"],
-            "excludes": [
-                "DQN state-action trajectory SHAP",
-                "Per-step DQN policy explanation during isolation convergence",
-            ],
+            "target": "DQN policy state vectors" if args.analysis_target == "dqn_state" else "Evaluator feature vectors",
+            "feature_sources": names,
+            "labels": {"positive": positive_name, "negative": negative_name},
         },
+        "analysis_target": args.analysis_target,
         "input_json": args.input_json,
         "n_runs": int(len(X)),
-        "n_fail": int(np.sum(y == 1)),
-        "n_pass": int(np.sum(y == 0)),
+        "n_positive": int(np.sum(y == 1)),
+        "n_negative": int(np.sum(y == 0)),
         "model": "RandomForestClassifier",
         "shap_mode": shap_mode,
         "metrics": {
@@ -156,7 +199,7 @@ def main():
         json.dump(out, f, indent=2)
 
     print(f"Saved adversarial importance report: {args.output_json}")
-    print(f"Runs={len(X)}, FAIL={int(np.sum(y==1))}, PASS={int(np.sum(y==0))}, AUC={auc:.4f}")
+    print(f"Runs={len(X)}, positive={int(np.sum(y==1))}, negative={int(np.sum(y==0))}, AUC={auc:.4f}")
     print("Top 8 features:")
     for item in ranking[:8]:
         print(f"  {item['feature']}: {item['importance']:.6f}")

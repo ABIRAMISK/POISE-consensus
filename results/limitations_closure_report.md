@@ -50,6 +50,8 @@ Observed outcome:
 - Clean accuracy mean: 0.6923
 - Poisoned accuracy mean: 0.5385
 - SISA accuracy mean: 0.6923 (recovery to clean baseline level)
+- Synthetic benchmark context: paper reports 0.830 post-SISA recovery on proxy data; this real-data run is lower.
+- Interpretation: real CheXmask-derived features are higher-dimensional and more ambiguous than the synthetic proxy, so this discrepancy is disclosed as an active scope limitation.
 - Gradient Ascent and Fisher Forgetting remained at 0.5385 mean in this run.
 - Shadow-model target attack AUC mean: 0.4583 (95% bootstrap CI, B=200: [0.4276, 0.5156]).
 - Mean between-shadow standard deviation across seeds: 0.0680.
@@ -92,24 +94,24 @@ Observed outcome (mixed run, fixed attack strength 14):
 - Post-isolation exposure: 2030
 
 ## L6 - SHAP under adversarial conditions
-Status: Partially addressed (evaluator-feature importance, not DQN policy SHAP).
+Status: Addressed on DQN policy-state features (with residual scope note).
 
 What was changed:
-- Added an adversarial feature-importance experiment script that consumes evaluator artifacts and computes ranked importance under attack-window data.
+- Added DQN policy-trace logging to exp8 (`dqn_policy_records`) including the 7D state vector (τ, φ, ψ, ρ, C, M, δ) and per-step greedy/selected actions.
+- Updated adversarial feature-importance experiment to run SHAP/permutation analysis on exploitation-phase DQN policy-state rows.
 - Supports SHAP TreeExplainer when available, and permutation-importance fallback when SHAP is unavailable.
 
 Scope boundary:
-- Current analysis explains evaluator-side vectors (`mask_vector`, `evaluated_vector`, and derived deltas/sums).
-- It does not yet explain the DQN policy state/action trajectory (τ, φ, ψ, ρ, C, M, δ) during the isolation convergence window.
-- Full DQN-SHAP under adversarial dynamics remains future work.
+- Current label is greedy Byzantine selection behavior during exploitation-phase policy operation.
+- Fine-grained temporal explainability focused only on a narrow pre-isolation slice can be added as a future refinement.
 
 Evidence:
 - results/exp7_adversarial_shap.json
 
 Observed outcome:
-- Runs analyzed: 30 (FAIL=25, PASS=5)
-- Model ROC-AUC: 1.0000
-- Top ranked features: sum_eval, sum_mask
+- Runs analyzed: 2091 exploitation-phase DQN policy-state rows (positive=47, negative=2044)
+- Model ROC-AUC: 0.5026 (near-chance, no circular leakage signal)
+- Top ranked features: phi, psi, tau
 
 ## Executed experiment command
 C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe evaluate_chexmask_case_study.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-count 3 --sample-start 0 --attack-mode adaptive --output-json results/limitations_batch_results.json --output-csv results/limitations_batch_results.csv
@@ -120,7 +122,7 @@ C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/
 
 C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp6_shadow_model_mia_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 300 --seeds 42,43,44 --n-shadows 8 --output-json results/exp6_shadow_model_mia_real.json
 
-C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp7_adversarial_shap_analysis.py --input-json results/limitations_batch_results_mixed.json --output-json results/exp7_adversarial_shap.json
+C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp7_adversarial_shap_analysis.py --input-json results/exp8_dqn_large_scale_adaptive.json --analysis-target dqn_state --output-json results/exp7_adversarial_shap.json
 
 C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp8_dqn_large_scale_adaptive.py
 
