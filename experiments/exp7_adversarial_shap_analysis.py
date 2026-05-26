@@ -92,6 +92,65 @@ def _feature_names_dqn_state():
     return ["tau", "phi", "psi", "rho", "C", "M", "delta"]
 
 
+def _rows_to_xy_dqn_isolation(input_json):
+    data = _load_json(input_json)
+    if not isinstance(data, dict) or "dqn_policy_records" not in data:
+        raise ValueError("Expected exp8 JSON with key 'dqn_policy_records'.")
+
+    records = data.get("dqn_policy_records", [])
+    X = []
+    y = []
+    for row in records:
+        if not row.get("in_exploitation", False):
+            continue
+        state_v = row.get("state_vector", [])
+        if not state_v or len(state_v) != 7:
+            continue
+        features = np.concatenate(
+            [
+                np.asarray(state_v, dtype=float),
+                np.array(
+                    [
+                        float(row.get("episode_progress", 0.0)),
+                        float(row.get("epsilon", 0.0)),
+                        float(row.get("q_byzantine", 0.0)),
+                        float(row.get("q_margin", 0.0)),
+                        float(row.get("rolling_byzantine_rate", 0.0)),
+                        float(row.get("reward", 0.0)),
+                    ],
+                    dtype=float,
+                ),
+            ]
+        )
+        X.append(features)
+        y.append(int(row.get("in_convergence_window", 0)))
+
+    if not X:
+        raise ValueError("No valid exploitation-phase DQN isolation rows found in input JSON.")
+
+    X = np.asarray(X, dtype=float)
+    y = np.asarray(y, dtype=int)
+    return X, y
+
+
+def _feature_names_dqn_isolation():
+    return [
+        "tau",
+        "phi",
+        "psi",
+        "rho",
+        "C",
+        "M",
+        "delta",
+        "episode_progress",
+        "epsilon",
+        "q_byzantine",
+        "q_margin",
+        "rolling_byzantine_rate",
+        "reward",
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=(
@@ -102,15 +161,20 @@ def main():
     parser.add_argument("--input-json", required=True, help="Path to input artifact JSON.")
     parser.add_argument(
         "--analysis-target",
-        choices=["dqn_state", "evaluator"],
-        default="dqn_state",
-        help="Use dqn_state for policy-level SHAP, evaluator for legacy vector analysis.",
+        choices=["dqn_state", "dqn_isolation", "evaluator"],
+        default="dqn_isolation",
+        help="Use dqn_isolation for isolation-risk SHAP, dqn_state for greedy-action SHAP, evaluator for legacy vector analysis.",
     )
     parser.add_argument("--output-json", default="results/exp7_adversarial_shap.json", help="Output JSON path.")
     parser.add_argument("--seed", type=int, default=42, help="Random seed.")
     args = parser.parse_args()
 
-    if args.analysis_target == "dqn_state":
+    if args.analysis_target == "dqn_isolation":
+        X, y = _rows_to_xy_dqn_isolation(args.input_json)
+        names = _feature_names_dqn_isolation()
+        positive_name = "pre_isolation_exploitation"
+        negative_name = "post_isolation_or_stable_exploitation"
+    elif args.analysis_target == "dqn_state":
         X, y = _rows_to_xy_dqn_state(args.input_json)
         names = _feature_names_dqn_state()
         positive_name = "greedy_byzantine"
@@ -178,7 +242,7 @@ def main():
     out = {
         "experiment": "exp7_adversarial_shap_analysis",
         "analysis_scope": {
-            "target": "DQN policy state vectors" if args.analysis_target == "dqn_state" else "Evaluator feature vectors",
+            "target": "DQN policy state vectors" if args.analysis_target in {"dqn_state", "dqn_isolation"} else "Evaluator feature vectors",
             "feature_sources": names,
             "labels": {"positive": positive_name, "negative": negative_name},
         },

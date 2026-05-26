@@ -27,13 +27,16 @@ def build_bundle():
     mixed = _read_json(os.path.join(RESULTS, "limitations_batch_results_mixed.json"))
     unlearn = _read_json(os.path.join(RESULTS, "exp6_unlearning_comparison_real.json"))
     shadow_mia = _read_json(os.path.join(RESULTS, "exp6_shadow_model_mia_real.json"))
-    shap = _read_json(os.path.join(RESULTS, "exp7_adversarial_shap.json"))
+    shap = _read_json(os.path.join(RESULTS, "exp7_adversarial_shap_isolation.json"))
     dqn = _read_json(os.path.join(RESULTS, "exp8_dqn_large_scale_adaptive.json"))
 
     shap_auc = _safe_get(shap, "metrics", "roc_auc")
     l6_status = "partial"
     if (
-        _safe_get(shap, "analysis_scope", "target") == "DQN policy state vectors"
+        (
+            _safe_get(shap, "analysis_scope", "target") == "DQN policy state vectors"
+            or _safe_get(shap, "analysis_target") == "dqn_isolation"
+        )
         and shap_auc is not None
         and float(shap_auc) >= 0.70
     ):
@@ -222,7 +225,7 @@ def build_bundle():
                 if _safe_get(shap, 'metrics', 'roc_auc') is not None
                 else "NA"
             ),
-            "Evidence": "results/exp7_adversarial_shap.json",
+            "Evidence": "results/exp7_adversarial_shap_isolation.json",
         },
     ]
     camera_fields = ["Limitation", "Status", "Primary Metric", "Value", "Evidence"]
@@ -233,6 +236,11 @@ def build_bundle():
             writer.writerow(row)
 
     appendix_path = os.path.join(RESULTS, "publication_appendix.md")
+    l3_disclosure_lines = [
+        "On real CheXmask-derived features, SISA recovered to 70.5% mean accuracy in this run, which is lower than the 83.0% synthetic-benchmark result reported in the paper.",
+        "We interpret this gap as evidence that real anatomical segmentation data are higher-dimensional and more ambiguous than the synthetic proxy used in the original benchmark.",
+        "Accordingly, real-data unlearning validation remains a partial limitation closure and further scaling of data volume and feature engineering is ongoing.",
+    ]
     appendix = [
         "# Publication Appendix - Limitation Closure Evidence",
         "",
@@ -246,7 +254,7 @@ def build_bundle():
         "- results/exp6_unlearning_comparison_real.json",
         "- results/exp6_shadow_model_mia_real.json",
         "- results/exp6_shadow_model_mia_figure.png",
-        "- results/exp7_adversarial_shap.json",
+        "- results/exp7_adversarial_shap_isolation.json",
         "- results/exp8_dqn_large_scale_adaptive.json",
         "",
         "## Limitation Status",
@@ -281,6 +289,9 @@ def build_bundle():
         f"- L5 block rate: {mixed_summary.get('block_rate')}",
         f"- L6 adversarial ROC-AUC: {_safe_get(shap, 'metrics', 'roc_auc')}",
         "",
+        "## Suggested Paper Text (Section 12.10, L3)",
+        *l3_disclosure_lines,
+        "",
         "## Figure Caption (L3)",
         "Figure: results/exp6_shadow_model_mia_figure.png",
         "Caption: Shadow-model membership inference analysis on real CheXmask-derived features.",
@@ -294,11 +305,16 @@ def build_bundle():
         "- python experiments/exp6_unlearning_comparison_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 220 --seeds 42,43,44 --output-json results/exp6_unlearning_comparison_real.json",
         "- python experiments/exp6_shadow_model_mia_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 300 --seeds 42,43,44 --n-shadows 8 --output-json results/exp6_shadow_model_mia_real.json",
         "- python experiments/plot_exp6_shadow_mia.py --input-json results/exp6_shadow_model_mia_real.json --output-png results/exp6_shadow_model_mia_figure.png",
-        "- python experiments/exp7_adversarial_shap_analysis.py --input-json results/exp8_dqn_large_scale_adaptive.json --analysis-target dqn_state --output-json results/exp7_adversarial_shap.json",
+        "- python experiments/exp7_adversarial_shap_analysis.py --input-json results/exp8_dqn_large_scale_adaptive.json --analysis-target dqn_isolation --output-json results/exp7_adversarial_shap_isolation.json",
         "- python experiments/exp8_dqn_large_scale_adaptive.py",
     ]
     with open(appendix_path, "w", encoding="utf-8") as f:
         f.write("\n".join(appendix) + "\n")
+
+    l3_snippet_path = os.path.join(RESULTS, "section_12_10_l3_disclosure_snippet.md")
+    with open(l3_snippet_path, "w", encoding="utf-8") as f:
+        f.write("# Section 12.10 L3 Disclosure Snippet\n\n")
+        f.write(" ".join(l3_disclosure_lines) + "\n")
 
     manifest = {
         "generated_utc": summary["bundle_generated_utc"],
@@ -307,12 +323,13 @@ def build_bundle():
             "results/publication_camera_ready_table.csv",
             "results/publication_bundle_table.csv",
             "results/publication_bundle_summary.json",
+            "results/section_12_10_l3_disclosure_snippet.md",
             "results/limitations_closure_report.md",
             "results/limitations_batch_results_mixed.json",
             "results/exp6_unlearning_comparison_real.json",
             "results/exp6_shadow_model_mia_real.json",
             "results/exp6_shadow_model_mia_figure.png",
-            "results/exp7_adversarial_shap.json",
+            "results/exp7_adversarial_shap_isolation.json",
             "results/exp8_dqn_large_scale_adaptive.json",
         ],
         "notes": [

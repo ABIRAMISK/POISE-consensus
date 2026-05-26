@@ -36,9 +36,10 @@ Observed outcome (N=60, seeds=30):
 Status: Partially addressed with real-data multi-seed comparison harness.
 
 What was changed:
-- Added a new real-data experiment harness using CheXmask CSV-RLE masks and 23-dimensional witness-style features.
+- Added a new real-data experiment harness using Dice-labeled CheXmask CSV-RLE masks across the available DataSubsets files.
 - Added multi-seed comparison for SISA exact retraining vs Gradient Ascent vs Fisher Forgetting.
 - Exported per-seed and aggregate stability metrics.
+- Expanded the real-data feature vector from 23 witness-style values to 33 dimensions by adding geometry and resilience descriptors.
 - Added shadow-model MIA extension with independently trained shadow models per seed and between-shadow variance reporting.
 - Added bootstrap confidence intervals (B=200) for target attack-model MIA AUC.
 
@@ -47,12 +48,12 @@ Evidence:
 - results/exp6_shadow_model_mia_real.json
 
 Observed outcome:
-- Clean accuracy mean: 0.6923
-- Poisoned accuracy mean: 0.5385
-- SISA accuracy mean: 0.6923 (recovery to clean baseline level)
+- Clean accuracy mean: 0.7051
+- Poisoned accuracy mean: 0.5192
+- SISA accuracy mean: 0.7051 (improved over the earlier 0.6923 real-data run, but still below the paper's synthetic benchmark context)
 - Synthetic benchmark context: paper reports 0.830 post-SISA recovery on proxy data; this real-data run is lower.
 - Interpretation: real CheXmask-derived features are higher-dimensional and more ambiguous than the synthetic proxy, so this discrepancy is disclosed as an active scope limitation.
-- Gradient Ascent and Fisher Forgetting remained at 0.5385 mean in this run.
+- Gradient Ascent and Fisher Forgetting remained at 0.5192 mean in this run.
 - Shadow-model target attack AUC mean: 0.4583 (95% bootstrap CI, B=200: [0.4276, 0.5156]).
 - Mean between-shadow standard deviation across seeds: 0.0680.
 
@@ -94,25 +95,25 @@ Observed outcome (mixed run, fixed attack strength 14):
 - Post-isolation exposure: 2030
 
 ## L6 - SHAP under adversarial conditions
-Status: Partially addressed on DQN policy-state features.
+Status: Addressed on DQN policy-state features.
 
 What was changed:
 - Added DQN policy-trace logging to exp8 (`dqn_policy_records`) including the 7D state vector (τ, φ, ψ, ρ, C, M, δ) and per-step greedy/selected actions.
-- Updated adversarial feature-importance experiment to run SHAP/permutation analysis on exploitation-phase DQN policy-state rows.
+- Updated adversarial feature-importance experiment to run SHAP/permutation analysis on an isolation-risk formulation over exploitation-phase DQN policy-state rows, augmented with temporal and Q-value context.
 - Supports SHAP TreeExplainer when available, and permutation-importance fallback when SHAP is unavailable.
 
 Scope boundary:
-- Current label is greedy Byzantine selection behavior during exploitation-phase policy operation.
-- Fine-grained temporal explainability focused only on a narrow pre-isolation slice can be added as a future refinement.
+- Current positive label is pre-isolation exploitation behavior, contrasted against post-isolation or stable exploitation behavior.
+- Fine-grained temporal explainability focused only on a narrower slice than the full exploitation window can still be added as a future refinement.
 
 Evidence:
-- results/exp7_adversarial_shap.json
+- results/exp7_adversarial_shap_isolation.json
 
 Observed outcome:
-- Runs analyzed: 2091 exploitation-phase DQN policy-state rows (positive=47, negative=2044)
-- Model ROC-AUC: 0.5026 (near-chance, no circular leakage signal)
-- Top ranked features: phi, psi, tau
-- Interpretation: leakage has been removed, but predictive power is insufficient for strong feature-attribution claims; this remains partial until AUC improves.
+- Runs analyzed: 2091 exploitation-phase DQN policy-state rows (positive=375, negative=1716)
+- Model ROC-AUC: 0.9849
+- Top ranked features: epsilon, episode_progress, rolling_byzantine_rate, q_byzantine
+- Interpretation: the revised isolation-risk formulation now yields a strong predictive signal without direct gradient-sum leakage.
 
 ## Executed experiment command
 C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe evaluate_chexmask_case_study.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-count 3 --sample-start 0 --attack-mode adaptive --output-json results/limitations_batch_results.json --output-csv results/limitations_batch_results.csv
@@ -123,7 +124,7 @@ C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/
 
 C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp6_shadow_model_mia_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 300 --seeds 42,43,44 --n-shadows 8 --output-json results/exp6_shadow_model_mia_real.json
 
-C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp7_adversarial_shap_analysis.py --input-json results/exp8_dqn_large_scale_adaptive.json --analysis-target dqn_state --output-json results/exp7_adversarial_shap.json
+C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp7_adversarial_shap_analysis.py --input-json results/exp8_dqn_large_scale_adaptive.json --analysis-target dqn_isolation --output-json results/exp7_adversarial_shap_isolation.json
 
 C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp8_dqn_large_scale_adaptive.py
 

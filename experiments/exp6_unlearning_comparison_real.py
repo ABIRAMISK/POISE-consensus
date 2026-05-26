@@ -2,6 +2,7 @@ import argparse
 import csv
 import json
 import os
+import sys
 import time
 
 import numpy as np
@@ -10,23 +11,76 @@ from sklearn.model_selection import train_test_split
 from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler
 
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 from ai_agent.chexmask_processor import CheXmaskProcessor
+
+
+def _mask_geometry_features(mask):
+    mask = np.asarray(mask, dtype=np.uint8)
+    h, w = mask.shape
+    total = float(max(h * w, 1))
+
+    occupancy = float(mask.sum()) / total
+    row_profile = mask.mean(axis=1)
+    col_profile = mask.mean(axis=0)
+    anisotropy = abs(float(row_profile.std()) - float(col_profile.std()))
+    vert_edges = float(np.abs(np.diff(mask, axis=0)).sum())
+    hor_edges = float(np.abs(np.diff(mask, axis=1)).sum())
+    edge_density = (vert_edges + hor_edges) / total
+
+    half = w // 2
+    if half > 0:
+        asymmetry = abs(float(mask[:, :half].mean()) - float(mask[:, w - half:].mean()))
+    else:
+        asymmetry = 0.0
+
+    coords = np.argwhere(mask > 0)
+    if len(coords) > 0:
+        ymin, xmin = coords.min(axis=0)
+        ymax, xmax = coords.max(axis=0)
+        bbox_area = float(max((ymax - ymin + 1) * (xmax - xmin + 1), 1))
+        bbox_fill = float(mask.sum()) / bbox_area
+    else:
+        bbox_fill = 0.0
+
+    return np.array([occupancy, anisotropy, edge_density, asymmetry, bbox_fill], dtype=float)
+
+
+def _build_real_features(processor, row):
+    mask = processor._load_mask_from_csv_row(row)  # noqa: SLF001 - internal helper reuse
+    witness_feats = np.log1p(np.abs(np.asarray(processor.build_witness_inputs(mask), dtype=float)))
+    geom_feats = _mask_geometry_features(mask)
+    resilience_feats = np.asarray(processor.extract_resilience_vector(mask, vector_dim=5), dtype=float)
+    return np.concatenate([witness_feats, geom_feats, resilience_feats])
 
 
 def load_real_dataset(dataset_dir, sample_limit=300):
     processor = CheXmaskProcessor(dataset_dir=dataset_dir)
-    csv_files = processor._candidate_csv_files()  # noqa: SLF001 - internal helper reuse
+    candidate_csv_files = processor._candidate_csv_files()  # noqa: SLF001 - internal helper reuse
+    csv_files = []
+    for path in candidate_csv_files:
+        with open(path, "r", encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            first_row = next(reader, None)
+        if first_row and "Dice RCA (Mean)" in first_row:
+            csv_files.append(path)
     if not csv_files:
         raise FileNotFoundError("No CSV files found in dataset-dir.")
 
-    selected_csv = csv_files[0]
     rows = []
-    with open(selected_csv, "r", encoding="utf-8", newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            rows.append(row)
-            if len(rows) >= sample_limit:
-                break
+    for selected_csv in csv_files:
+        with open(selected_csv, "r", encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                row["__source_csv"] = os.path.basename(selected_csv)
+                rows.append(row)
+                if len(rows) >= sample_limit:
+                    break
+        if len(rows) >= sample_limit:
+            break
 
     if len(rows) < 40:
         raise ValueError("Need at least 40 rows for train/test and unlearning comparison.")
@@ -53,14 +107,11 @@ def load_real_dataset(dataset_dir, sample_limit=300):
     sources = []
     for row in clean_rows:
         try:
-            mask = processor._load_mask_from_csv_row(row)  # noqa: SLF001 - internal helper reuse
-            feats = np.asarray(processor.build_witness_inputs(mask), dtype=float)
-            # Stabilize very large-field values for MLP.
-            feats = np.log1p(np.abs(feats))
+            feats = _build_real_features(processor, row)
             label = 1 if float(row.get("Dice RCA (Mean)")) >= threshold else 0
             X.append(feats)
             y.append(label)
-            sources.append(row.get("Path", "unknown"))
+            sources.append(f"{row.get('__source_csv', 'unknown')}::{row.get('Path', 'unknown')}")
         except Exception:
             continue
 
@@ -241,8 +292,8 @@ def main():
         "per_seed": per_seed,
         "summary": summary,
         "notes": [
-            "Real CheXmask-derived masks loaded from CSV RLE (DataSubsets).",
-            "Feature vector is high-dimensional (23) using witness-style statistics.",
+            "Real CheXmask-derived masks loaded from Dice-labeled CSV RLE files across DataSubsets.",
+            "Feature vector uses 33 dimensions: witness-style statistics plus geometry and resilience descriptors.",
             "SISA exact retraining remains most stable method under this setup.",
         ],
     }

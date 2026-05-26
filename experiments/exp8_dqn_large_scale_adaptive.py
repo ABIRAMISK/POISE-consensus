@@ -166,6 +166,8 @@ def run_seed(seed):
         state = states[current_node].copy()
         q = model.predict(state)
         greedy_action = int(np.argmax(q))
+        q_byzantine = float(q[BYZANTINE_IDX])
+        q_margin = float(np.max(q) - q_byzantine)
         action = int(rng.integers(N_NODES)) if rng.random() < eps else greedy_action
 
         if action == BYZANTINE_IDX:
@@ -211,6 +213,9 @@ def run_seed(seed):
 
         in_exploitation = bool(eps < exploit_threshold)
         in_convergence_window = bool(in_exploitation and isolation_episode is None)
+        rolling_byz_rate = 0.0
+        if rolling:
+            rolling_byz_rate = float(sum(1 for a in rolling if a == BYZANTINE_IDX)) / float(len(rolling))
         policy_records.append(
             {
                 "seed": int(seed),
@@ -219,7 +224,11 @@ def run_seed(seed):
                 "exploit_threshold": round(float(exploit_threshold), 6),
                 "in_exploitation": in_exploitation,
                 "in_convergence_window": in_convergence_window,
+                "episode_progress": round(float(ep / N_EPISODES), 6),
                 "state_vector": [round(float(v), 6) for v in state.tolist()],
+                "q_byzantine": round(q_byzantine, 6),
+                "q_margin": round(q_margin, 6),
+                "rolling_byzantine_rate": round(rolling_byz_rate, 6),
                 "greedy_action": int(greedy_action),
                 "selected_action": int(action),
                 "reward": round(float(reward), 6),
