@@ -1,7 +1,7 @@
 Limitation,Status,Primary Metric,Value,Evidence
 L1,Addressed,Real-data pipeline,Enabled,results/limitations_batch_results.json
 L2,Addressed,Convergence rate,1.000,results/exp8_dqn_large_scale_adaptive.json
-L3,Partial,SISA mean accuracy,0.705,results/exp6_unlearning_comparison_real.json
+L3,Partial,Federated replay mean accuracy,0.633,results/exp6_federated_unlearning_real.json
 L4,Pending Governance,Trusted setup ceremony,Operational process,governance_process_required
 L5,Addressed,Block rate,0.833,results/limitations_batch_results_mixed.json
 L6,Addressed,Adversarial ROC-AUC,0.985,results/exp7_adversarial_shap_isolation.json

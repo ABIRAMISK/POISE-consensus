@@ -33,27 +33,29 @@ Observed outcome (N=60, seeds=30):
 - Mean stealthy greedy selection rate remained below random baseline in this setup (see artifact summary).
 
 ## L3 - Approximate unlearning instability
-Status: Partially addressed with real-data multi-seed comparison harness.
+Status: Partially addressed with a balanced federated replay prototype plus baseline comparisons.
 
 What was changed:
-- Added a new real-data experiment harness using Dice-labeled CheXmask CSV-RLE masks across the available DataSubsets files.
-- Added multi-seed comparison for SISA exact retraining vs Gradient Ascent vs Fisher Forgetting.
-- Exported per-seed and aggregate stability metrics.
+- Added a federated real-data experiment harness that partitions CheXmask rows into balanced CSV subclients and trains a round-based client model.
+- Added client-level replay unlearning over retained federated subclients as the main L3 prototype.
+- Kept SISA as a centralized comparator alongside Gradient Ascent and Fisher Forgetting.
 - Expanded the real-data feature vector from 23 witness-style values to 33 dimensions by adding geometry and resilience descriptors.
 - Added shadow-model MIA extension with independently trained shadow models per seed and between-shadow variance reporting.
 - Added bootstrap confidence intervals (B=200) for target attack-model MIA AUC.
 
 Evidence:
+- results/exp6_federated_unlearning_real.json
 - results/exp6_unlearning_comparison_real.json
 - results/exp6_shadow_model_mia_real.json
 
-Observed outcome:
-- Clean accuracy mean: 0.7051
-- Poisoned accuracy mean: 0.5192
-- SISA accuracy mean: 0.7051 (improved over the earlier 0.6923 real-data run, but still below the paper's synthetic benchmark context)
-- Synthetic benchmark context: paper reports 0.830 post-SISA recovery on proxy data; this real-data run is lower.
-- Interpretation: real CheXmask-derived features are higher-dimensional and more ambiguous than the synthetic proxy, so this discrepancy is disclosed as an active scope limitation.
-- Gradient Ascent and Fisher Forgetting remained at 0.5192 mean in this run.
+- Observed outcome:
+- Clean accuracy mean: 0.6280
+- Poisoned accuracy mean: 0.6184
+- Federated replay accuracy mean: 0.6135
+- SISA accuracy mean: 0.6135 (centralized comparator)
+- Synthetic benchmark context: paper reports 0.830 post-SISA recovery on proxy data; this federated real-data run is lower.
+- Interpretation: real CheXmask-derived balanced client subclients are higher-dimensional and more ambiguous than the synthetic proxy, so this discrepancy is disclosed as an active scope limitation.
+- Gradient Ascent and Fisher Forgetting remained at 0.5700 and 0.6425 mean in this run.
 - Shadow-model target attack AUC mean: 0.4583 (95% bootstrap CI, B=200: [0.4276, 0.5156]).
 - Mean between-shadow standard deviation across seeds: 0.0680.
 
