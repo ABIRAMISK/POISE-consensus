@@ -1,6 +1,6 @@
 # Publication Appendix - Limitation Closure Evidence
 
-Generated UTC: 2026-05-26T04:31:05.790866+00:00
+Generated UTC: 2026-05-26T06:30:40.002105+00:00
 
 ## Included Artifacts
 - results/publication_bundle_summary.json
@@ -36,9 +36,9 @@ Generated UTC: 2026-05-26T04:31:05.790866+00:00
 - L6 adversarial ROC-AUC: 0.9848956095884526
 
 ## Suggested Paper Text (Section 12.10, L3)
-On real CheXmask-derived federated subclients, replay-based unlearning recovered to the measured mean accuracy in this run and now matches or exceeds the centralized SISA comparator on the same slice.
-We interpret the gap to the synthetic benchmark as evidence that real anatomical segmentation data are higher-dimensional and more ambiguous than the proxy used in the original benchmark.
-Accordingly, real-data unlearning validation is now a balanced federated prototype rather than a pooled-retrain benchmark, but further scaling of client count and feature engineering is still ongoing.
+Federated replay unlearning on the balanced real-data slice recovered to 63.3% mean accuracy, compared with centralized SISA at 61.4% on the same slice.
+This remains below both the earlier pooled real-data SISA result (70.5%) and the synthetic-benchmark SISA result (83.0%), indicating the added difficulty of federated-native unlearning on high-dimensional anatomical features.
+Accordingly, L3 remains a partial closure and improving federated replay through increased client count, calibration rounds, and feature engineering remains the primary next step.
 
 ## Figure Caption (L3)
 Figure: results/exp6_shadow_model_mia_figure.png

@@ -25,6 +25,7 @@ def _safe_get(dct, *keys, default=None):
 def build_bundle():
     mixed = _read_json(os.path.join(RESULTS, "limitations_batch_results_mixed.json"))
     federated_unlearn = _read_json(os.path.join(RESULTS, "exp6_federated_unlearning_real.json"))
+    pooled_unlearn = _read_json(os.path.join(RESULTS, "exp6_unlearning_comparison_real.json"))
     unlearn = federated_unlearn or _read_json(os.path.join(RESULTS, "exp6_unlearning_comparison_real.json"))
     shadow_mia = _read_json(os.path.join(RESULTS, "exp6_shadow_model_mia_real.json"))
     shap = _read_json(os.path.join(RESULTS, "exp7_adversarial_shap_isolation.json"))
@@ -88,6 +89,7 @@ def build_bundle():
                 "poisoned_acc_mean": _safe_get(unlearn_summary, "poisoned_acc", "mean"),
                 "sisa_acc_mean": _safe_get(unlearn_summary, "sisa_acc", "mean"),
                 "fed_replay_acc_mean": _safe_get(unlearn_summary, "fed_replay_acc", "mean"),
+                "pooled_sisa_acc_mean": _safe_get(_safe_get(pooled_unlearn, "summary", default={}), "sisa_acc", "mean"),
                 "ga_acc_mean": _safe_get(unlearn_summary, "ga_acc", "mean"),
                 "ff_acc_mean": _safe_get(unlearn_summary, "ff_acc", "mean"),
                 "shadow_mia_target_attack_auc_mean": _safe_get(shadow_mia, "summary", "target_attack_auc", "mean"),
@@ -241,10 +243,16 @@ def build_bundle():
             writer.writerow(row)
 
     appendix_path = os.path.join(RESULTS, "publication_appendix.md")
+    fed_replay_display = _safe_get(unlearn_summary, "fed_replay_acc", "mean")
+    sisa_display = _safe_get(unlearn_summary, "sisa_acc", "mean")
+    pooled_sisa_display = _safe_get(_safe_get(pooled_unlearn, "summary", default={}), "sisa_acc", "mean")
+    fed_replay_pct = f"{(float(fed_replay_display) * 100.0):.1f}%" if fed_replay_display is not None else "NA"
+    sisa_pct = f"{(float(sisa_display) * 100.0):.1f}%" if sisa_display is not None else "NA"
+    pooled_sisa_pct = f"{(float(pooled_sisa_display) * 100.0):.1f}%" if pooled_sisa_display is not None else "NA"
     l3_disclosure_lines = [
-        "On real CheXmask-derived federated subclients, replay-based unlearning recovered to the measured mean accuracy in this run and now matches or exceeds the centralized SISA comparator on the same slice.",
-        "We interpret the gap to the synthetic benchmark as evidence that real anatomical segmentation data are higher-dimensional and more ambiguous than the proxy used in the original benchmark.",
-        "Accordingly, real-data unlearning validation is now a balanced federated prototype rather than a pooled-retrain benchmark, but further scaling of client count and feature engineering is still ongoing.",
+        f"Federated replay unlearning on the balanced real-data slice recovered to {fed_replay_pct} mean accuracy, compared with centralized SISA at {sisa_pct} on the same slice.",
+        f"This remains below both the earlier pooled real-data SISA result ({pooled_sisa_pct}) and the synthetic-benchmark SISA result (83.0%), indicating the added difficulty of federated-native unlearning on high-dimensional anatomical features.",
+        "Accordingly, L3 remains a partial closure and improving federated replay through increased client count, calibration rounds, and feature engineering remains the primary next step.",
     ]
     appendix = [
         "# Publication Appendix - Limitation Closure Evidence",
