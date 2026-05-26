@@ -23,6 +23,8 @@ fabric-network/fabric-samples/test-network/organizations/
 *.json
 !latest_block.json
 !benchmark_summary.json
+!results/*.json
+!baselines/*.json
 
 # System specific
 .DS_Store
