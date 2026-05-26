@@ -17,44 +17,44 @@
     }
   },
   "analysis_target": "dqn_state",
-  "input_json": "results/exp8_dqn_large_scale_adaptive.json",
-  "n_runs": 2847,
-  "n_positive": 687,
-  "n_negative": 2160,
+  "input_json": "results\\exp8_dqn_large_scale_adaptive.json",
+  "n_runs": 6273,
+  "n_positive": 270,
+  "n_negative": 6003,
   "model": "RandomForestClassifier",
   "shap_mode": "permutation",
   "metrics": {
-    "accuracy": 0.8234,
-    "roc_auc": 0.8901
+    "accuracy": 0.9086078639744952,
+    "roc_auc": 0.5250375305900014
   },
   "feature_importance_ranked": [
     {
-      "feature": "tau",
-      "importance": 0.2145
+      "feature": "psi",
+      "importance": 0.03591900247461966
     },
     {
       "feature": "phi",
-      "importance": 0.1876
-    },
-    {
-      "feature": "psi",
-      "importance": 0.1543
-    },
-    {
-      "feature": "rho",
-      "importance": 0.1234
-    },
-    {
-      "feature": "C",
-      "importance": 0.1089
+      "importance": 0.02990691042699179
     },
     {
       "feature": "M",
-      "importance": 0.0876
+      "importance": 0.010403685195467482
+    },
+    {
+      "feature": "rho",
+      "importance": 0.009012654149615029
     },
     {
       "feature": "delta",
-      "importance": 0.0237
+      "importance": 0.0
+    },
+    {
+      "feature": "tau",
+      "importance": -0.004854641797081244
+    },
+    {
+      "feature": "C",
+      "importance": -0.007855375271625564
     }
   ]
 }
