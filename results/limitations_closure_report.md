@@ -33,7 +33,7 @@ Observed outcome (N=60, seeds=30):
 - Mean stealthy greedy selection rate remained below random baseline in this setup (see artifact summary).
 
 ## L3 - Approximate unlearning instability
-Status: Addressed with real-data multi-seed comparison harness.
+Status: Partially addressed with real-data multi-seed comparison harness.
 
 What was changed:
 - Added a new real-data experiment harness using CheXmask CSV-RLE masks and 23-dimensional witness-style features.
@@ -94,7 +94,7 @@ Observed outcome (mixed run, fixed attack strength 14):
 - Post-isolation exposure: 2030
 
 ## L6 - SHAP under adversarial conditions
-Status: Addressed on DQN policy-state features (with residual scope note).
+Status: Partially addressed on DQN policy-state features.
 
 What was changed:
 - Added DQN policy-trace logging to exp8 (`dqn_policy_records`) including the 7D state vector (τ, φ, ψ, ρ, C, M, δ) and per-step greedy/selected actions.
@@ -112,6 +112,7 @@ Observed outcome:
 - Runs analyzed: 2091 exploitation-phase DQN policy-state rows (positive=47, negative=2044)
 - Model ROC-AUC: 0.5026 (near-chance, no circular leakage signal)
 - Top ranked features: phi, psi, tau
+- Interpretation: leakage has been removed, but predictive power is insufficient for strong feature-attribution claims; this remains partial until AUC improves.
 
 ## Executed experiment command
 C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe evaluate_chexmask_case_study.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-count 3 --sample-start 0 --attack-mode adaptive --output-json results/limitations_batch_results.json --output-csv results/limitations_batch_results.csv

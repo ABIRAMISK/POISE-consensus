@@ -30,14 +30,24 @@ def build_bundle():
     shap = _read_json(os.path.join(RESULTS, "exp7_adversarial_shap.json"))
     dqn = _read_json(os.path.join(RESULTS, "exp8_dqn_large_scale_adaptive.json"))
 
+    shap_auc = _safe_get(shap, "metrics", "roc_auc")
     l6_status = "partial"
-    if _safe_get(shap, "analysis_scope", "target") == "DQN policy state vectors":
+    if (
+        _safe_get(shap, "analysis_scope", "target") == "DQN policy state vectors"
+        and shap_auc is not None
+        and float(shap_auc) >= 0.70
+    ):
         l6_status = "addressed"
+
+    sisa_mean = _safe_get(unlearn, "summary", "sisa_acc", "mean")
+    l3_status = "addressed"
+    if sisa_mean is None or float(sisa_mean) < 0.75:
+        l3_status = "partial"
 
     limitation_status = {
         "L1_synthetic_dataset_scope": "addressed",
         "L2_dqn_proxy_scale_adaptive_scope": "addressed",
-        "L3_approximate_unlearning_instability": "addressed",
+        "L3_approximate_unlearning_instability": l3_status,
         "L4_zkp_trusted_setup": "pending_governance",
         "L5_combined_detection_residual_risk": "addressed",
         "L6_shap_under_adversarial_conditions": l6_status,
@@ -176,7 +186,7 @@ def build_bundle():
         },
         {
             "Limitation": "L3",
-            "Status": "Addressed",
+            "Status": "Addressed" if limitation_status["L3_approximate_unlearning_instability"] == "addressed" else "Partial",
             "Primary Metric": "SISA mean accuracy",
             "Value": (
                 f"{_safe_get(unlearn_summary, 'sisa_acc', 'mean', default=0.0):.3f}"
@@ -242,18 +252,22 @@ def build_bundle():
         "## Limitation Status",
         "- L1: addressed (real CheXmask pipeline)",
         "- L2: addressed (N=60 adaptive-adversary DQN convergence)",
-        "- L3: addressed (real-data multi-seed unlearning comparison)",
+        (
+            "- L3: addressed (real-data multi-seed unlearning comparison)"
+            if limitation_status["L3_approximate_unlearning_instability"] == "addressed"
+            else "- L3: partial (real-data SISA recovery remains below synthetic benchmark context)"
+        ),
         "- L4: pending governance (trusted setup ceremony/deployment process)",
         "- L5: addressed (residual-risk metrics in batch output)",
         (
             "- L6: addressed (DQN state/action SHAP on exploitation-phase policy traces)"
             if limitation_status["L6_shap_under_adversarial_conditions"] == "addressed"
-            else "- L6: partial (adversarial feature-importance report on evaluator vectors)"
+            else "- L6: partial (DQN-state SHAP model is near-chance; rankings are not yet reliable)"
         ),
         (
             "  SHAP is now computed on τ, φ, ψ, ρ, C, M, δ policy-state features."
             if limitation_status["L6_shap_under_adversarial_conditions"] == "addressed"
-            else "  Full DQN state/action SHAP during isolation convergence remains future work."
+            else "  Scope is correct, but predictive signal is weak (AUC < 0.70), so this remains partial."
         ),
         "",
         "## Key Metrics Snapshot",

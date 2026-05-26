@@ -1,6 +1,6 @@
 # Publication Manifest
 
-Generated UTC: 2026-05-26T02:21:47.101216+00:00
+Generated UTC: 2026-05-26T02:28:19.334223+00:00
 
 ## Release Order
 1. results/publication_appendix.md

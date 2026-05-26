@@ -1,6 +1,6 @@
 # Publication Appendix - Limitation Closure Evidence
 
-Generated UTC: 2026-05-26T02:21:47.101216+00:00
+Generated UTC: 2026-05-26T02:28:19.334223+00:00
 
 ## Included Artifacts
 - results/publication_bundle_summary.json
@@ -16,11 +16,11 @@ Generated UTC: 2026-05-26T02:21:47.101216+00:00
 ## Limitation Status
 - L1: addressed (real CheXmask pipeline)
 - L2: addressed (N=60 adaptive-adversary DQN convergence)
-- L3: addressed (real-data multi-seed unlearning comparison)
+- L3: partial (real-data SISA recovery remains below synthetic benchmark context)
 - L4: pending governance (trusted setup ceremony/deployment process)
 - L5: addressed (residual-risk metrics in batch output)
-- L6: addressed (DQN state/action SHAP on exploitation-phase policy traces)
-  SHAP is now computed on τ, φ, ψ, ρ, C, M, δ policy-state features.
+- L6: partial (DQN-state SHAP model is near-chance; rankings are not yet reliable)
+  Scope is correct, but predictive signal is weak (AUC < 0.70), so this remains partial.
 
 ## Key Metrics Snapshot
 - L2 convergence rate: 1.0
