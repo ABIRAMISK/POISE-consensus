@@ -1,6 +1,6 @@
 # Publication Manifest
 
-Generated UTC: 2026-05-26T06:32:26.036747+00:00
+Generated UTC: 2026-05-26T06:42:24.981334+00:00
 
 ## Release Order
 1. results/publication_appendix.md
@@ -11,11 +11,12 @@ Generated UTC: 2026-05-26T06:32:26.036747+00:00
 6. results/limitations_closure_report.md
 7. results/limitations_batch_results_mixed.json
 8. results/exp6_federated_unlearning_real.json
-9. results/exp6_unlearning_comparison_real.json
-10. results/exp6_shadow_model_mia_real.json
-11. results/exp6_shadow_model_mia_figure.png
-12. results/exp7_adversarial_shap_isolation.json
-13. results/exp8_dqn_large_scale_adaptive.json
+9. results/exp6_centralised_sisa_slice_comparison.json
+10. results/exp6_unlearning_comparison_real.json
+11. results/exp6_shadow_model_mia_real.json
+12. results/exp6_shadow_model_mia_figure.png
+13. results/exp7_adversarial_shap_isolation.json
+14. results/exp8_dqn_large_scale_adaptive.json
 
 ## Notes
 - Order is suitable for zip packaging and reviewer navigation.

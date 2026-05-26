@@ -1,0 +1,22 @@
+{
+  "experiment": "exp6_centralised_sisa_slice_comparison",
+  "derived_from": "results/exp6_federated_unlearning_real.json",
+  "slice_context": "same train/test slice used by exp6_federated_unlearning_real per seed",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "summary": {
+    "sisa_acc": {
+      "mean": 0.6135265700483092,
+      "std": 0.0595595555842413,
+      "min": 0.5362318840579711,
+      "max": 0.6811594202898551
+    }
+  },
+  "notes": [
+    "This artifact exists to make the same-slice centralized SISA comparator explicitly traceable.",
+    "Values are read directly from per_seed[*].sisa.acc in the federated L3 artifact."
+  ]
+}

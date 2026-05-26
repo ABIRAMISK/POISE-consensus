@@ -3,5 +3,5 @@ L1,addressed,real_data_pipeline,enabled,results/limitations_batch_results.json
 L2,addressed,convergence_rate,1.0,results/exp8_dqn_large_scale_adaptive.json
 L3,partial,fed_replay_acc_mean,0.6328502415458938,results/exp6_federated_unlearning_real.json
 L4,pending_governance,code_closure,not_applicable,governance_process_required
-L5,addressed,block_rate,0.8333333333333334,results/limitations_batch_results_mixed.json
+L5,addressed,block_rate,1.0,results/limitations_batch_results_mixed.json
 L6,addressed,adversarial_roc_auc,0.9848956095884526,results/exp7_adversarial_shap.json

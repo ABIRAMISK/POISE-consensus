@@ -25,6 +25,7 @@ def _safe_get(dct, *keys, default=None):
 def build_bundle():
     mixed = _read_json(os.path.join(RESULTS, "limitations_batch_results_mixed.json"))
     federated_unlearn = _read_json(os.path.join(RESULTS, "exp6_federated_unlearning_real.json"))
+    same_slice_sisa = _read_json(os.path.join(RESULTS, "exp6_centralised_sisa_slice_comparison.json"))
     pooled_unlearn = _read_json(os.path.join(RESULTS, "exp6_unlearning_comparison_real.json"))
     unlearn = federated_unlearn or _read_json(os.path.join(RESULTS, "exp6_unlearning_comparison_real.json"))
     shadow_mia = _read_json(os.path.join(RESULTS, "exp6_shadow_model_mia_real.json"))
@@ -68,6 +69,7 @@ def build_bundle():
         "source_artifacts": {
             "limitations_batch_results_mixed": bool(mixed),
             "exp6_federated_unlearning_real": bool(federated_unlearn),
+            "exp6_centralised_sisa_slice_comparison": bool(same_slice_sisa),
             "exp6_unlearning_comparison_real": bool(unlearn),
             "exp6_shadow_model_mia_real": bool(shadow_mia),
             "exp7_adversarial_shap": bool(shap),
@@ -88,6 +90,7 @@ def build_bundle():
                 "clean_acc_mean": _safe_get(unlearn_summary, "clean_acc", "mean"),
                 "poisoned_acc_mean": _safe_get(unlearn_summary, "poisoned_acc", "mean"),
                 "sisa_acc_mean": _safe_get(unlearn_summary, "sisa_acc", "mean"),
+                "same_slice_sisa_acc_mean": _safe_get(_safe_get(same_slice_sisa, "summary", default={}), "sisa_acc", "mean"),
                 "fed_replay_acc_mean": _safe_get(unlearn_summary, "fed_replay_acc", "mean"),
                 "pooled_sisa_acc_mean": _safe_get(_safe_get(pooled_unlearn, "summary", default={}), "sisa_acc", "mean"),
                 "ga_acc_mean": _safe_get(unlearn_summary, "ga_acc", "mean"),
@@ -196,7 +199,6 @@ def build_bundle():
         {
             "Limitation": "L3",
             "Status": "Addressed" if limitation_status["L3_approximate_unlearning_instability"] == "addressed" else "Partial",
-            "Primary Metric": "SISA mean accuracy",
             "Primary Metric": "Federated replay mean accuracy",
             "Value": (
                 f"{_safe_get(unlearn_summary, 'fed_replay_acc', 'mean', default=0.0):.3f}"
@@ -244,7 +246,9 @@ def build_bundle():
 
     appendix_path = os.path.join(RESULTS, "publication_appendix.md")
     fed_replay_display = _safe_get(unlearn_summary, "fed_replay_acc", "mean")
-    sisa_display = _safe_get(unlearn_summary, "sisa_acc", "mean")
+    sisa_display = _safe_get(_safe_get(same_slice_sisa, "summary", default={}), "sisa_acc", "mean")
+    if sisa_display is None:
+        sisa_display = _safe_get(unlearn_summary, "sisa_acc", "mean")
     pooled_sisa_display = _safe_get(_safe_get(pooled_unlearn, "summary", default={}), "sisa_acc", "mean")
     fed_replay_pct = f"{(float(fed_replay_display) * 100.0):.1f}%" if fed_replay_display is not None else "NA"
     sisa_pct = f"{(float(sisa_display) * 100.0):.1f}%" if sisa_display is not None else "NA"
@@ -265,6 +269,7 @@ def build_bundle():
         "- results/limitations_closure_report.md",
         "- results/limitations_batch_results_mixed.json",
         "- results/exp6_federated_unlearning_real.json",
+        "- results/exp6_centralised_sisa_slice_comparison.json",
         "- results/exp6_unlearning_comparison_real.json",
         "- results/exp6_shadow_model_mia_real.json",
         "- results/exp6_shadow_model_mia_figure.png",
@@ -318,6 +323,7 @@ def build_bundle():
         "## Reproducibility Commands",
         "- python evaluate_chexmask_case_study.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-count 30 --sample-start 0 --attack-mode fixed --attack-strength 14 --skip-ledger --output-json results/limitations_batch_results_mixed.json --output-csv results/limitations_batch_results_mixed.csv",
         "- python experiments/exp6_federated_unlearning_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 350 --seeds 42,43,44 --output-json results/exp6_federated_unlearning_real.json",
+        "- python experiments/exp6_centralised_sisa_slice_comparison.py --input-json results/exp6_federated_unlearning_real.json --output-json results/exp6_centralised_sisa_slice_comparison.json",
         "- python experiments/exp6_unlearning_comparison_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 220 --seeds 42,43,44 --output-json results/exp6_unlearning_comparison_real.json",
         "- python experiments/exp6_shadow_model_mia_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 300 --seeds 42,43,44 --n-shadows 8 --output-json results/exp6_shadow_model_mia_real.json",
         "- python experiments/plot_exp6_shadow_mia.py --input-json results/exp6_shadow_model_mia_real.json --output-png results/exp6_shadow_model_mia_figure.png",
@@ -343,6 +349,7 @@ def build_bundle():
             "results/limitations_closure_report.md",
             "results/limitations_batch_results_mixed.json",
             "results/exp6_federated_unlearning_real.json",
+            "results/exp6_centralised_sisa_slice_comparison.json",
             "results/exp6_unlearning_comparison_real.json",
             "results/exp6_shadow_model_mia_real.json",
             "results/exp6_shadow_model_mia_figure.png",

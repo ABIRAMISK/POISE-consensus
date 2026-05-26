@@ -49,9 +49,9 @@ Evidence:
 - results/exp6_shadow_model_mia_real.json
 
 - Observed outcome:
-- Clean accuracy mean: 0.6280
-- Poisoned accuracy mean: 0.6184
-- Federated replay accuracy mean: 0.6135
+- Clean accuracy mean: 0.6329
+- Poisoned accuracy mean: 0.6280
+- Federated replay accuracy mean: 0.6329
 - SISA accuracy mean: 0.6135 (centralized comparator)
 - Synthetic benchmark context: paper reports 0.830 post-SISA recovery on proxy data; this federated real-data run is lower.
 - Interpretation: real CheXmask-derived balanced client subclients are higher-dimensional and more ambiguous than the synthetic proxy, so this discrepancy is disclosed as an active scope limitation.
@@ -89,9 +89,9 @@ Evidence:
 
 Observed outcome (mixed run, fixed attack strength 14):
 - Total samples: 30
-- ZKP pass: 5, ZKP fail: 25
-- Block rate: 0.833
-- Missed attack rounds: 5
+- ZKP pass: 0, ZKP fail: 30
+- Block rate: 1.000
+- Missed attack rounds: 0
 - First block index: 0
 - Pre-isolation exposure: 70
 - Post-isolation exposure: 2030
@@ -124,6 +124,8 @@ C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe evaluate_che
 
 C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp6_unlearning_comparison_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 220 --seeds 42,43,44 --output-json results/exp6_unlearning_comparison_real.json
 
+C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp6_centralised_sisa_slice_comparison.py --input-json results/exp6_federated_unlearning_real.json --output-json results/exp6_centralised_sisa_slice_comparison.json
+
 C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp6_shadow_model_mia_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 300 --seeds 42,43,44 --n-shadows 8 --output-json results/exp6_shadow_model_mia_real.json
 
 C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp7_adversarial_shap_analysis.py --input-json results/exp8_dqn_large_scale_adaptive.json --analysis-target dqn_isolation --output-json results/exp7_adversarial_shap_isolation.json
@@ -138,7 +140,7 @@ C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/
 
 Additional runs:
 - Mixed attack run samples: 30
-- Mixed run ZKP pass/fail: 5/25
+- Mixed run ZKP pass/fail: 0/30
 - Real-data unlearning comparison seeds: 3
 - Shadow-model MIA extension generated with per-seed, per-shadow variance metrics
 - Adversarial feature-importance report generated successfully

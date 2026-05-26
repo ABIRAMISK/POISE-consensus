@@ -1,6 +1,6 @@
 # Publication Appendix - Limitation Closure Evidence
 
-Generated UTC: 2026-05-26T06:32:26.036747+00:00
+Generated UTC: 2026-05-26T06:42:24.981334+00:00
 
 ## Included Artifacts
 - results/publication_bundle_summary.json
@@ -8,6 +8,7 @@ Generated UTC: 2026-05-26T06:32:26.036747+00:00
 - results/limitations_closure_report.md
 - results/limitations_batch_results_mixed.json
 - results/exp6_federated_unlearning_real.json
+- results/exp6_centralised_sisa_slice_comparison.json
 - results/exp6_unlearning_comparison_real.json
 - results/exp6_shadow_model_mia_real.json
 - results/exp6_shadow_model_mia_figure.png
@@ -32,7 +33,7 @@ Generated UTC: 2026-05-26T06:32:26.036747+00:00
 - L3 shadow-model target attack AUC mean: 0.4583333333333333
 - L3 shadow-model target attack AUC CI95: [0.4275607638888888, 0.515625]
 - L3 shadow-model between-shadow std mean: 0.06795394104118051
-- L5 block rate: 0.8333333333333334
+- L5 block rate: 1.0
 - L6 adversarial ROC-AUC: 0.9848956095884526
 
 ## Suggested Paper Text (Section 12.10, L3)
@@ -51,6 +52,7 @@ supporting the claim that MIA conclusions should be reported with between-model 
 ## Reproducibility Commands
 - python evaluate_chexmask_case_study.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-count 30 --sample-start 0 --attack-mode fixed --attack-strength 14 --skip-ledger --output-json results/limitations_batch_results_mixed.json --output-csv results/limitations_batch_results_mixed.csv
 - python experiments/exp6_federated_unlearning_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 350 --seeds 42,43,44 --output-json results/exp6_federated_unlearning_real.json
+- python experiments/exp6_centralised_sisa_slice_comparison.py --input-json results/exp6_federated_unlearning_real.json --output-json results/exp6_centralised_sisa_slice_comparison.json
 - python experiments/exp6_unlearning_comparison_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 220 --seeds 42,43,44 --output-json results/exp6_unlearning_comparison_real.json
 - python experiments/exp6_shadow_model_mia_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 300 --seeds 42,43,44 --n-shadows 8 --output-json results/exp6_shadow_model_mia_real.json
 - python experiments/plot_exp6_shadow_mia.py --input-json results/exp6_shadow_model_mia_real.json --output-png results/exp6_shadow_model_mia_figure.png
