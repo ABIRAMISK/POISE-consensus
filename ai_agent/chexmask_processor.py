@@ -156,9 +156,23 @@ class CheXmaskProcessor:
         witness_value = int(cid, 16) % self.BJJ_PRIME
         return witness_value, cid
 
+    def _simulate_anatomical_mask(self, size=224):
+        """Create a deterministic lung-like binary mask for synthetic fallback."""
+        h = int(size)
+        w = int(size)
+        y, x = np.ogrid[:h, :w]
+
+        # Lung lobes as two offset ellipses plus a small mediastinum bridge.
+        left_lung = (((x - w * 0.34) / (w * 0.18)) ** 2 + ((y - h * 0.52) / (h * 0.30)) ** 2) <= 1.0
+        right_lung = (((x - w * 0.66) / (w * 0.18)) ** 2 + ((y - h * 0.52) / (h * 0.30)) ** 2) <= 1.0
+        bridge = (((x - w * 0.50) / (w * 0.09)) ** 2 + ((y - h * 0.60) / (h * 0.10)) ** 2) <= 1.0
+
+        mask = (left_lung | right_lung | bridge).astype(np.uint8)
+        return mask
+
     def simulate_chexmask_entry(self):
-        """Simulates a 224x224 anatomical mask from the database"""
-        return np.random.randint(0, 2, (224, 224), dtype=np.uint8)
+        """Generates an anatomy-like 224x224 fallback mask when real data is unavailable."""
+        return self._simulate_anatomical_mask(size=224)
 
     def extract_resilience_vector(self, mask_array, cid_hex=None, vector_dim=5):
         """

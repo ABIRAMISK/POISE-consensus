@@ -39,15 +39,26 @@ What was changed:
 - Added a new real-data experiment harness using CheXmask CSV-RLE masks and 23-dimensional witness-style features.
 - Added multi-seed comparison for SISA exact retraining vs Gradient Ascent vs Fisher Forgetting.
 - Exported per-seed and aggregate stability metrics.
+- Added shadow-model MIA extension with independently trained shadow models per seed and between-shadow variance reporting.
+- Added bootstrap confidence intervals (B=200) for target attack-model MIA AUC.
 
 Evidence:
 - results/exp6_unlearning_comparison_real.json
+- results/exp6_shadow_model_mia_real.json
 
 Observed outcome:
 - Clean accuracy mean: 0.6923
 - Poisoned accuracy mean: 0.5385
 - SISA accuracy mean: 0.6923 (recovery to clean baseline level)
 - Gradient Ascent and Fisher Forgetting remained at 0.5385 mean in this run.
+- Shadow-model target attack AUC mean: 0.4583 (95% bootstrap CI, B=200: [0.4276, 0.5156]).
+- Mean between-shadow standard deviation across seeds: 0.0680.
+
+Figure caption (L3):
+- Figure: results/exp6_shadow_model_mia_figure.png
+- Panel A shows per-seed target attack-model AUC and confidence-based AUC against the random baseline (AUC=0.5), with aggregate CI.
+- Panel B shows per-seed distributions of shadow-model AUC to visualize between-model variance.
+- Interpretation: target attack-model AUC remains near chance and shadow AUC spread is modest, supporting uncertainty-aware MIA reporting instead of single-model confidence-only conclusions.
 
 ## L4 - ZKP trusted setup
 Status: Not addressed in code in this run.
@@ -81,11 +92,16 @@ Observed outcome (mixed run, fixed attack strength 14):
 - Post-isolation exposure: 2030
 
 ## L6 - SHAP under adversarial conditions
-Status: Addressed with adversarial feature-importance pipeline.
+Status: Partially addressed (evaluator-feature importance, not DQN policy SHAP).
 
 What was changed:
 - Added an adversarial feature-importance experiment script that consumes evaluator artifacts and computes ranked importance under attack-window data.
 - Supports SHAP TreeExplainer when available, and permutation-importance fallback when SHAP is unavailable.
+
+Scope boundary:
+- Current analysis explains evaluator-side vectors (`mask_vector`, `evaluated_vector`, and derived deltas/sums).
+- It does not yet explain the DQN policy state/action trajectory (τ, φ, ψ, ρ, C, M, δ) during the isolation convergence window.
+- Full DQN-SHAP under adversarial dynamics remains future work.
 
 Evidence:
 - results/exp7_adversarial_shap.json
@@ -102,6 +118,8 @@ C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe evaluate_che
 
 C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp6_unlearning_comparison_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 220 --seeds 42,43,44 --output-json results/exp6_unlearning_comparison_real.json
 
+C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp6_shadow_model_mia_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 300 --seeds 42,43,44 --n-shadows 8 --output-json results/exp6_shadow_model_mia_real.json
+
 C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp7_adversarial_shap_analysis.py --input-json results/limitations_batch_results_mixed.json --output-json results/exp7_adversarial_shap.json
 
 C:/Users/Welcome/AppData/Local/Programs/Python/Python311/python.exe experiments/exp8_dqn_large_scale_adaptive.py
@@ -116,5 +134,6 @@ Additional runs:
 - Mixed attack run samples: 30
 - Mixed run ZKP pass/fail: 5/25
 - Real-data unlearning comparison seeds: 3
+- Shadow-model MIA extension generated with per-seed, per-shadow variance metrics
 - Adversarial feature-importance report generated successfully
 - Large-scale adaptive DQN run generated successfully (N=60, seeds=30)

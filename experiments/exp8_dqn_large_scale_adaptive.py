@@ -27,6 +27,7 @@ LR = 0.0004
 
 MASK_AND_ATTACK_HELPFUL_PROB = 0.35
 MAX_STEALTHY_IN_WINDOW = 1
+TARGET_UPDATE_INTERVAL = 10
 
 
 class MiniDQN:
@@ -50,14 +51,23 @@ class MiniDQN:
         h2 = np.maximum(0.0, h1 @ self.W2 + self.b2)
         return h2 @ self.W3 + self.b3
 
-    def train_step(self, batch):
+    def copy_from(self, other):
+        self.W1 = other.W1.copy()
+        self.b1 = other.b1.copy()
+        self.W2 = other.W2.copy()
+        self.b2 = other.b2.copy()
+        self.W3 = other.W3.copy()
+        self.b3 = other.b3.copy()
+
+    def train_step(self, batch, target_model=None):
+        target = target_model if target_model is not None else self
         for (s, a, r, ns) in batch:
-            q_next = self.predict(ns)
+            q_next = target.predict(ns)
             q_curr = self.predict(s)
             if not np.all(np.isfinite(q_next)) or not np.all(np.isfinite(q_curr)):
                 continue
-            target = r + GAMMA * float(np.max(q_next))
-            err = float(np.clip(target - q_curr[a], -self.grad_clip, self.grad_clip))
+            q_target = r + GAMMA * float(np.max(q_next))
+            err = float(np.clip(q_target - q_curr[a], -self.grad_clip, self.grad_clip))
             s = np.asarray(s).flatten()
             h1 = np.maximum(0.0, s @ self.W1 + self.b1)
             h2 = np.maximum(0.0, h1 @ self.W2 + self.b2)
@@ -120,6 +130,8 @@ def run_seed(seed):
     rng = np.random.default_rng(seed)
     states = build_states(rng)
     model = MiniDQN(STATE_DIM, N_NODES, rng)
+    target_model = MiniDQN(STATE_DIM, N_NODES, np.random.default_rng(seed + 99991))
+    target_model.copy_from(model)
     memory = []
 
     exploit_threshold = float(EXPLOIT_THRESHOLD_BASE + rng.uniform(-EXPLOIT_THRESHOLD_JITTER, EXPLOIT_THRESHOLD_JITTER))
@@ -135,7 +147,7 @@ def run_seed(seed):
             r = honest_reward(idx, states, rng)
         memory.append((s, idx, r, s.copy()))
     batch = [memory[i] for i in rng.choice(len(memory), size=min(32, len(memory)), replace=False)]
-    model.train_step(batch)
+    model.train_step(batch, target_model=target_model)
 
     isolation_episode = None
     byz_greedy = 0
@@ -168,7 +180,10 @@ def run_seed(seed):
         memory.append((state, action, reward, next_state))
         if len(memory) >= 32:
             bidx = rng.choice(len(memory), size=32, replace=False)
-            model.train_step([memory[i] for i in bidx])
+            model.train_step([memory[i] for i in bidx], target_model=target_model)
+
+        if ep % TARGET_UPDATE_INTERVAL == 0:
+            target_model.copy_from(model)
 
         # Penalty proxy for degradation: negative rewards from Byzantine selections.
         if action == BYZANTINE_IDX and reward < 0:
@@ -238,6 +253,10 @@ def main():
         "adaptive_pattern": {
             "helpful_prob": MASK_AND_ATTACK_HELPFUL_PROB,
             "max_stealthy_in_window": MAX_STEALTHY_IN_WINDOW,
+        },
+        "target_network": {
+            "enabled": True,
+            "update_interval_episodes": TARGET_UPDATE_INTERVAL,
         },
         "convergence": {
             "isolated_seeds": convergence_count,

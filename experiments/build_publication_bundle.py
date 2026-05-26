@@ -26,6 +26,7 @@ def _safe_get(dct, *keys, default=None):
 def build_bundle():
     mixed = _read_json(os.path.join(RESULTS, "limitations_batch_results_mixed.json"))
     unlearn = _read_json(os.path.join(RESULTS, "exp6_unlearning_comparison_real.json"))
+    shadow_mia = _read_json(os.path.join(RESULTS, "exp6_shadow_model_mia_real.json"))
     shap = _read_json(os.path.join(RESULTS, "exp7_adversarial_shap.json"))
     dqn = _read_json(os.path.join(RESULTS, "exp8_dqn_large_scale_adaptive.json"))
 
@@ -35,7 +36,7 @@ def build_bundle():
         "L3_approximate_unlearning_instability": "addressed",
         "L4_zkp_trusted_setup": "pending_governance",
         "L5_combined_detection_residual_risk": "addressed",
-        "L6_shap_under_adversarial_conditions": "addressed",
+        "L6_shap_under_adversarial_conditions": "partial",
     }
 
     mixed_summary = _safe_get(mixed, "summary", default={}) if mixed else {}
@@ -47,6 +48,7 @@ def build_bundle():
         "source_artifacts": {
             "limitations_batch_results_mixed": bool(mixed),
             "exp6_unlearning_comparison_real": bool(unlearn),
+            "exp6_shadow_model_mia_real": bool(shadow_mia),
             "exp7_adversarial_shap": bool(shap),
             "exp8_dqn_large_scale_adaptive": bool(dqn),
         },
@@ -67,6 +69,9 @@ def build_bundle():
                 "sisa_acc_mean": _safe_get(unlearn_summary, "sisa_acc", "mean"),
                 "ga_acc_mean": _safe_get(unlearn_summary, "ga_acc", "mean"),
                 "ff_acc_mean": _safe_get(unlearn_summary, "ff_acc", "mean"),
+                "shadow_mia_target_attack_auc_mean": _safe_get(shadow_mia, "summary", "target_attack_auc", "mean"),
+                "shadow_mia_target_attack_auc_ci95": _safe_get(shadow_mia, "summary", "target_attack_auc", "bootstrap_ci95"),
+                "shadow_mia_per_seed_between_shadow_std_mean": _safe_get(shadow_mia, "summary", "shadow_auc_std", "mean"),
             },
             "L6": {
                 "n_runs": _safe_get(shap, "n_runs"),
@@ -196,7 +201,7 @@ def build_bundle():
         },
         {
             "Limitation": "L6",
-            "Status": "Addressed",
+            "Status": "Partial",
             "Primary Metric": "Adversarial ROC-AUC",
             "Value": (
                 f"{_safe_get(shap, 'metrics', 'roc_auc', default=0.0):.3f}"
@@ -225,6 +230,8 @@ def build_bundle():
         "- results/limitations_closure_report.md",
         "- results/limitations_batch_results_mixed.json",
         "- results/exp6_unlearning_comparison_real.json",
+        "- results/exp6_shadow_model_mia_real.json",
+        "- results/exp6_shadow_model_mia_figure.png",
         "- results/exp7_adversarial_shap.json",
         "- results/exp8_dqn_large_scale_adaptive.json",
         "",
@@ -234,18 +241,32 @@ def build_bundle():
         "- L3: addressed (real-data multi-seed unlearning comparison)",
         "- L4: pending governance (trusted setup ceremony/deployment process)",
         "- L5: addressed (residual-risk metrics in batch output)",
-        "- L6: addressed (adversarial feature-importance report)",
+        "- L6: partial (adversarial feature-importance report on evaluator vectors)",
+        "  Full DQN state/action SHAP during isolation convergence remains future work.",
         "",
         "## Key Metrics Snapshot",
         f"- L2 convergence rate: {_safe_get(dqn_summary, 'convergence', 'convergence_rate')}",
         f"- L2 Wilson CI (%): {_safe_get(dqn_summary, 'convergence', 'wilson_ci_pct')}",
         f"- L3 SISA accuracy mean: {_safe_get(unlearn_summary, 'sisa_acc', 'mean')}",
+        f"- L3 shadow-model target attack AUC mean: {_safe_get(shadow_mia, 'summary', 'target_attack_auc', 'mean')}",
+        f"- L3 shadow-model target attack AUC CI95: {_safe_get(shadow_mia, 'summary', 'target_attack_auc', 'bootstrap_ci95')}",
+        f"- L3 shadow-model between-shadow std mean: {_safe_get(shadow_mia, 'summary', 'shadow_auc_std', 'mean')}",
         f"- L5 block rate: {mixed_summary.get('block_rate')}",
         f"- L6 adversarial ROC-AUC: {_safe_get(shap, 'metrics', 'roc_auc')}",
+        "",
+        "## Figure Caption (L3)",
+        "Figure: results/exp6_shadow_model_mia_figure.png",
+        "Caption: Shadow-model membership inference analysis on real CheXmask-derived features.",
+        "Panel A reports per-seed target attack-model AUC and confidence-based AUC with the random baseline (AUC=0.5) and aggregate CI.",
+        "Panel B reports the distribution of per-shadow AUC values for each seed, visualizing between-model variance.",
+        "Interpretation: In this run, target attack-model AUC remains near chance and shadow AUC dispersion is modest,",
+        "supporting the claim that MIA conclusions should be reported with between-model uncertainty rather than a single confidence score.",
         "",
         "## Reproducibility Commands",
         "- python evaluate_chexmask_case_study.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-count 30 --sample-start 0 --attack-mode fixed --attack-strength 14 --skip-ledger --output-json results/limitations_batch_results_mixed.json --output-csv results/limitations_batch_results_mixed.csv",
         "- python experiments/exp6_unlearning_comparison_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 220 --seeds 42,43,44 --output-json results/exp6_unlearning_comparison_real.json",
+        "- python experiments/exp6_shadow_model_mia_real.py --dataset-dir C:/Users/Welcome/Desktop/POISE_Framework/CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets --sample-limit 300 --seeds 42,43,44 --n-shadows 8 --output-json results/exp6_shadow_model_mia_real.json",
+        "- python experiments/plot_exp6_shadow_mia.py --input-json results/exp6_shadow_model_mia_real.json --output-png results/exp6_shadow_model_mia_figure.png",
         "- python experiments/exp7_adversarial_shap_analysis.py --input-json results/limitations_batch_results_mixed.json --output-json results/exp7_adversarial_shap.json",
         "- python experiments/exp8_dqn_large_scale_adaptive.py",
     ]
@@ -262,6 +283,8 @@ def build_bundle():
             "results/limitations_closure_report.md",
             "results/limitations_batch_results_mixed.json",
             "results/exp6_unlearning_comparison_real.json",
+            "results/exp6_shadow_model_mia_real.json",
+            "results/exp6_shadow_model_mia_figure.png",
             "results/exp7_adversarial_shap.json",
             "results/exp8_dqn_large_scale_adaptive.json",
         ],

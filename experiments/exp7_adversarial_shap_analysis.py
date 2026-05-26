@@ -62,7 +62,12 @@ def _feature_names(vector_dim):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Adversarial SHAP analysis on POISE batch artifacts.")
+    parser = argparse.ArgumentParser(
+        description=(
+            "Adversarial SHAP/permutation analysis on evaluator vectors "
+            "(mask_vector/evaluated_vector) from POISE batch artifacts."
+        )
+    )
     parser.add_argument("--input-json", required=True, help="Path to evaluator JSON artifact.")
     parser.add_argument("--output-json", default="results/exp7_adversarial_shap.json", help="Output JSON path.")
     parser.add_argument("--seed", type=int, default=42, help="Random seed.")
@@ -127,6 +132,14 @@ def main():
     os.makedirs(os.path.dirname(args.output_json), exist_ok=True)
     out = {
         "experiment": "exp7_adversarial_shap_analysis",
+        "analysis_scope": {
+            "target": "Evaluator feature vectors",
+            "feature_sources": ["mask_vector", "evaluated_vector", "delta", "aggregate sums"],
+            "excludes": [
+                "DQN state-action trajectory SHAP",
+                "Per-step DQN policy explanation during isolation convergence",
+            ],
+        },
         "input_json": args.input_json,
         "n_runs": int(len(X)),
         "n_fail": int(np.sum(y == 1)),

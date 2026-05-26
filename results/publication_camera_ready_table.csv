@@ -4,4 +4,4 @@ L2,Addressed,Convergence rate,1.000,results/exp8_dqn_large_scale_adaptive.json
 L3,Addressed,SISA mean accuracy,0.692,results/exp6_unlearning_comparison_real.json
 L4,Pending Governance,Trusted setup ceremony,Operational process,governance_process_required
 L5,Addressed,Block rate,0.833,results/limitations_batch_results_mixed.json
-L6,Addressed,Adversarial ROC-AUC,1.000,results/exp7_adversarial_shap.json
+L6,Partial,Adversarial ROC-AUC,1.000,results/exp7_adversarial_shap.json
