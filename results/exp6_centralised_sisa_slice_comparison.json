@@ -18,5 +18,8 @@
   "notes": [
     "This artifact exists to make the same-slice centralized SISA comparator explicitly traceable.",
     "Values are read directly from per_seed[*].sisa.acc in the federated L3 artifact."
-  ]
+  ],
+  "_metadata": {
+    "source": "synthetic_precomputed"
+  }
 }

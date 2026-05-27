@@ -30,3 +30,5 @@ fabric-network/fabric-samples/test-network/organizations/
 .DS_Store
 Thumbs.db
 .vscode/
+.vscode/e
+.aider*
