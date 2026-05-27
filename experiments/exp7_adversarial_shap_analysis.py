@@ -165,7 +165,7 @@ def main():
         default="dqn_isolation",
         help="Use dqn_isolation for isolation-risk SHAP, dqn_state for greedy-action SHAP, evaluator for legacy vector analysis.",
     )
-    parser.add_argument("--output-json", default="results/exp7_adversarial_shap.json", help="Output JSON path.")
+    parser.add_argument("--output-json", default="results/exp7_adversarial_shap_section33.json", help="Output JSON path.")
     parser.add_argument("--seed", type=int, default=42, help="Random seed.")
     args = parser.parse_args()
 
