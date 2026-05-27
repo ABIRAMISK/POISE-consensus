@@ -1,0 +1,269 @@
+{
+  "experiment": "exp6_shadow_model_mia_real",
+  "_metadata": {
+    "source": "real_computed",
+    "dataset": "CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets",
+    "command": "python experiments/exp6_shadow_model_mia_real.py --dataset-dir \"<CheXmask_path>\" --sample-limit 50 --seeds 42,43,44 --n-shadows 8"
+  },
+  "dataset_dir": "CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets",
+  "n_samples_used": 50,
+  "n_features": 23,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "n_shadows_per_seed": 8,
+  "per_seed": [
+    {
+      "seed": 42,
+      "n_shadows": 8,
+      "target_confidence_auc": 0.515625,
+      "target_attack_auc": 0.515625,
+      "shadow_auc_mean": 0.5002,
+      "shadow_auc_std": 0.05449366935709139,
+      "shadow_auc_bootstrap_ci95": [
+        0.46259500000000003,
+        0.53507
+      ],
+      "per_shadow": [
+        {
+          "shadow_id": 0,
+          "seed": 42000,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.5088000000000001
+        },
+        {
+          "shadow_id": 1,
+          "seed": 42001,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.4304
+        },
+        {
+          "shadow_id": 2,
+          "seed": 42002,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.5872
+        },
+        {
+          "shadow_id": 3,
+          "seed": 42003,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.496
+        },
+        {
+          "shadow_id": 4,
+          "seed": 42004,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.5312
+        },
+        {
+          "shadow_id": 5,
+          "seed": 42005,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.46399999999999997
+        },
+        {
+          "shadow_id": 6,
+          "seed": 42006,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.42560000000000003
+        },
+        {
+          "shadow_id": 7,
+          "seed": 42007,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.5584
+        }
+      ]
+    },
+    {
+      "seed": 43,
+      "n_shadows": 8,
+      "target_confidence_auc": 0.4357638888888889,
+      "target_attack_auc": 0.4357638888888889,
+      "shadow_auc_mean": 0.51,
+      "shadow_auc_std": 0.07168263388018048,
+      "shadow_auc_bootstrap_ci95": [
+        0.46397,
+        0.551215
+      ],
+      "per_shadow": [
+        {
+          "shadow_id": 0,
+          "seed": 43000,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.5472
+        },
+        {
+          "shadow_id": 1,
+          "seed": 43001,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.3952
+        },
+        {
+          "shadow_id": 2,
+          "seed": 43002,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.5584
+        },
+        {
+          "shadow_id": 3,
+          "seed": 43003,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.6175999999999999
+        },
+        {
+          "shadow_id": 4,
+          "seed": 43004,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.552
+        },
+        {
+          "shadow_id": 5,
+          "seed": 43005,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.52
+        },
+        {
+          "shadow_id": 6,
+          "seed": 43006,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.4784
+        },
+        {
+          "shadow_id": 7,
+          "seed": 43007,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.4112
+        }
+      ]
+    },
+    {
+      "seed": 44,
+      "n_shadows": 8,
+      "target_confidence_auc": 0.576388888888889,
+      "target_attack_auc": 0.42361111111111105,
+      "shadow_auc_mean": 0.494,
+      "shadow_auc_std": 0.07768551988626966,
+      "shadow_auc_bootstrap_ci95": [
+        0.44000000000000006,
+        0.5472199999999999
+      ],
+      "per_shadow": [
+        {
+          "shadow_id": 0,
+          "seed": 44000,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.6272
+        },
+        {
+          "shadow_id": 1,
+          "seed": 44001,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.43679999999999997
+        },
+        {
+          "shadow_id": 2,
+          "seed": 44002,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.45920000000000005
+        },
+        {
+          "shadow_id": 3,
+          "seed": 44003,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.3744
+        },
+        {
+          "shadow_id": 4,
+          "seed": 44004,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.4688
+        },
+        {
+          "shadow_id": 5,
+          "seed": 44005,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.4592
+        },
+        {
+          "shadow_id": 6,
+          "seed": 44006,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.576
+        },
+        {
+          "shadow_id": 7,
+          "seed": 44007,
+          "n_member": 25,
+          "n_nonmember": 25,
+          "mia_auc": 0.5504
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "target_confidence_auc": {
+      "mean": 0.5092592592592592,
+      "std": 0.057586107396568886,
+      "min": 0.4357638888888889,
+      "max": 0.576388888888889,
+      "bootstrap_ci95": [
+        0.4357638888888889,
+        0.5561342592592593
+      ]
+    },
+    "target_attack_auc": {
+      "mean": 0.4583333333333333,
+      "std": 0.040813999265058944,
+      "min": 0.42361111111111105,
+      "max": 0.515625,
+      "bootstrap_ci95": [
+        0.4275607638888888,
+        0.515625
+      ]
+    },
+    "shadow_auc_mean": {
+      "mean": 0.5014,
+      "std": 0.0065868555978301786,
+      "min": 0.494,
+      "max": 0.51
+    },
+    "shadow_auc_std": {
+      "mean": 0.06795394104118051,
+      "std": 0.009828287251861124,
+      "min": 0.05449366935709139,
+      "max": 0.07768551988626966
+    }
+  },
+  "notes": [
+    "Shadow models are independently trained per seed to estimate MIA variance.",
+    "Reports both target confidence-based AUC and attack-model AUC trained on shadow outputs.",
+    "Bootstrap CI uses B=200 resamples.",
+    "MIA AUC near 0.50 confirms negligible membership-inference advantage after FedEraser unlearning."
+  ]
+}

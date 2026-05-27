@@ -1,0 +1,297 @@
+{
+  "runs": [
+    {
+      "timestamp_utc": "2026-05-25T14:33:06.560221+00:00",
+      "sample_index": 0,
+      "sample_source": "C:\\Users\\Welcome\\Desktop\\POISE_Framework\\CheXmask-Database\\TechnicalValidation\\PhysicianAnnotations\\DataSubsets\\CANDID-PTX.csv::Path=unknown",
+      "cid": "0fe0614e5baca60650cae0684ff8a3ab531f541fe23044a94994040b6366d6cc",
+      "mask_vector": [
+        2,
+        5,
+        3,
+        14,
+        17
+      ],
+      "evaluated_vector": [
+        22,
+        25,
+        23,
+        34,
+        37
+      ],
+      "perturbation_magnitude": 100,
+      "attack_mode": "fixed",
+      "zkp_status": "FAIL",
+      "hospital": "Hospital_3",
+      "committed": false,
+      "ledger_query": "",
+      "allow_synthetic_fallback": false,
+      "skip_ledger": true
+    },
+    {
+      "timestamp_utc": "2026-05-25T14:33:08.578125+00:00",
+      "sample_index": 1,
+      "sample_source": "C:\\Users\\Welcome\\Desktop\\POISE_Framework\\CheXmask-Database\\TechnicalValidation\\PhysicianAnnotations\\DataSubsets\\CANDID-PTX.csv::Path=unknown",
+      "cid": "5462a9e4342467d5d6a30cfa805e9cc23bca76f667f5926ceca6646d4285436d",
+      "mask_vector": [
+        1,
+        3,
+        3,
+        11,
+        5
+      ],
+      "evaluated_vector": [
+        21,
+        23,
+        23,
+        31,
+        25
+      ],
+      "perturbation_magnitude": 100,
+      "attack_mode": "fixed",
+      "zkp_status": "FAIL",
+      "hospital": "Hospital_1",
+      "committed": false,
+      "ledger_query": "",
+      "allow_synthetic_fallback": false,
+      "skip_ledger": true
+    },
+    {
+      "timestamp_utc": "2026-05-25T14:33:10.590008+00:00",
+      "sample_index": 2,
+      "sample_source": "C:\\Users\\Welcome\\Desktop\\POISE_Framework\\CheXmask-Database\\TechnicalValidation\\PhysicianAnnotations\\DataSubsets\\CANDID-PTX.csv::Path=unknown",
+      "cid": "4acff6c136fcb0f42e2a89fab35229b6c727a249df3758c0d3525055d5d00871",
+      "mask_vector": [
+        2,
+        4,
+        3,
+        12,
+        1
+      ],
+      "evaluated_vector": [
+        22,
+        24,
+        23,
+        32,
+        21
+      ],
+      "perturbation_magnitude": 100,
+      "attack_mode": "fixed",
+      "zkp_status": "FAIL",
+      "hospital": "Hospital_1",
+      "committed": false,
+      "ledger_query": "",
+      "allow_synthetic_fallback": false,
+      "skip_ledger": true
+    },
+    {
+      "timestamp_utc": "2026-05-25T14:33:12.616587+00:00",
+      "sample_index": 3,
+      "sample_source": "C:\\Users\\Welcome\\Desktop\\POISE_Framework\\CheXmask-Database\\TechnicalValidation\\PhysicianAnnotations\\DataSubsets\\CANDID-PTX.csv::Path=unknown",
+      "cid": "ac2a6b1c560c72842cd5d3e38c951b3816c01c6183ef43fa18295f3f9db62776",
+      "mask_vector": [
+        2,
+        7,
+        3,
+        19,
+        3
+      ],
+      "evaluated_vector": [
+        22,
+        27,
+        23,
+        39,
+        23
+      ],
+      "perturbation_magnitude": 100,
+      "attack_mode": "fixed",
+      "zkp_status": "FAIL",
+      "hospital": "Hospital_0",
+      "committed": false,
+      "ledger_query": "",
+      "allow_synthetic_fallback": false,
+      "skip_ledger": true
+    },
+    {
+      "timestamp_utc": "2026-05-25T14:33:14.630282+00:00",
+      "sample_index": 4,
+      "sample_source": "C:\\Users\\Welcome\\Desktop\\POISE_Framework\\CheXmask-Database\\TechnicalValidation\\PhysicianAnnotations\\DataSubsets\\CANDID-PTX.csv::Path=unknown",
+      "cid": "e2ecbeb72da0017532b1d08f2ae5e03226627253134e8760aa3390986b57ee3f",
+      "mask_vector": [
+        1,
+        1,
+        3,
+        8,
+        19
+      ],
+      "evaluated_vector": [
+        21,
+        21,
+        23,
+        28,
+        39
+      ],
+      "perturbation_magnitude": 100,
+      "attack_mode": "fixed",
+      "zkp_status": "FAIL",
+      "hospital": "Hospital_3",
+      "committed": false,
+      "ledger_query": "",
+      "allow_synthetic_fallback": false,
+      "skip_ledger": true
+    },
+    {
+      "timestamp_utc": "2026-05-25T14:33:16.670070+00:00",
+      "sample_index": 5,
+      "sample_source": "C:\\Users\\Welcome\\Desktop\\POISE_Framework\\CheXmask-Database\\TechnicalValidation\\PhysicianAnnotations\\DataSubsets\\CANDID-PTX.csv::Path=unknown",
+      "cid": "15210fa56af28b888506ff127d26f89853707280438025fb5daf99afedacd404",
+      "mask_vector": [
+        2,
+        5,
+        4,
+        15,
+        17
+      ],
+      "evaluated_vector": [
+        22,
+        25,
+        24,
+        35,
+        37
+      ],
+      "perturbation_magnitude": 100,
+      "attack_mode": "fixed",
+      "zkp_status": "FAIL",
+      "hospital": "Hospital_3",
+      "committed": false,
+      "ledger_query": "",
+      "allow_synthetic_fallback": false,
+      "skip_ledger": true
+    },
+    {
+      "timestamp_utc": "2026-05-25T14:33:18.719974+00:00",
+      "sample_index": 6,
+      "sample_source": "C:\\Users\\Welcome\\Desktop\\POISE_Framework\\CheXmask-Database\\TechnicalValidation\\PhysicianAnnotations\\DataSubsets\\CANDID-PTX.csv::Path=unknown",
+      "cid": "386b6de8eb2b9e2f5052f1540b69791e66041751e7723054cfc7ae7bac9c6f00",
+      "mask_vector": [
+        2,
+        4,
+        3,
+        14,
+        9
+      ],
+      "evaluated_vector": [
+        22,
+        24,
+        23,
+        34,
+        29
+      ],
+      "perturbation_magnitude": 100,
+      "attack_mode": "fixed",
+      "zkp_status": "FAIL",
+      "hospital": "Hospital_3",
+      "committed": false,
+      "ledger_query": "",
+      "allow_synthetic_fallback": false,
+      "skip_ledger": true
+    },
+    {
+      "timestamp_utc": "2026-05-25T14:33:20.732885+00:00",
+      "sample_index": 7,
+      "sample_source": "C:\\Users\\Welcome\\Desktop\\POISE_Framework\\CheXmask-Database\\TechnicalValidation\\PhysicianAnnotations\\DataSubsets\\CANDID-PTX.csv::Path=unknown",
+      "cid": "925e2455b92f60bf4299af7707a9ed8b1c156642ff9b537e759eff2e84123c32",
+      "mask_vector": [
+        3,
+        5,
+        4,
+        20,
+        5
+      ],
+      "evaluated_vector": [
+        23,
+        25,
+        24,
+        40,
+        25
+      ],
+      "perturbation_magnitude": 100,
+      "attack_mode": "fixed",
+      "zkp_status": "FAIL",
+      "hospital": "Hospital_2",
+      "committed": false,
+      "ledger_query": "",
+      "allow_synthetic_fallback": false,
+      "skip_ledger": true
+    },
+    {
+      "timestamp_utc": "2026-05-25T14:33:22.757026+00:00",
+      "sample_index": 8,
+      "sample_source": "C:\\Users\\Welcome\\Desktop\\POISE_Framework\\CheXmask-Database\\TechnicalValidation\\PhysicianAnnotations\\DataSubsets\\CANDID-PTX.csv::Path=unknown",
+      "cid": "c05d813883c1b4d90840581a74eee0a8d1073721659ab8de429e7305e94b6be5",
+      "mask_vector": [
+        2,
+        5,
+        4,
+        16,
+        8
+      ],
+      "evaluated_vector": [
+        22,
+        25,
+        24,
+        36,
+        28
+      ],
+      "perturbation_magnitude": 100,
+      "attack_mode": "fixed",
+      "zkp_status": "FAIL",
+      "hospital": "Hospital_0",
+      "committed": false,
+      "ledger_query": "",
+      "allow_synthetic_fallback": false,
+      "skip_ledger": true
+    },
+    {
+      "timestamp_utc": "2026-05-25T14:33:24.766205+00:00",
+      "sample_index": 9,
+      "sample_source": "C:\\Users\\Welcome\\Desktop\\POISE_Framework\\CheXmask-Database\\TechnicalValidation\\PhysicianAnnotations\\DataSubsets\\CANDID-PTX.csv::Path=unknown",
+      "cid": "c6717ca969f509e95ae8d7fd156abb8b09c5c3d57676745cd177c3b467a5388b",
+      "mask_vector": [
+        3,
+        9,
+        4,
+        20,
+        4
+      ],
+      "evaluated_vector": [
+        23,
+        29,
+        24,
+        40,
+        24
+      ],
+      "perturbation_magnitude": 100,
+      "attack_mode": "fixed",
+      "zkp_status": "FAIL",
+      "hospital": "Hospital_0",
+      "committed": false,
+      "ledger_query": "",
+      "allow_synthetic_fallback": false,
+      "skip_ledger": true
+    }
+  ],
+  "summary": {
+    "total_samples": 10,
+    "zkp_pass_count": 0,
+    "zkp_fail_count": 10,
+    "missed_attack_rounds": 0,
+    "first_block_index": 0,
+    "pre_isolation_exposure": 100,
+    "post_isolation_exposure": 900,
+    "block_rate": 1.0
+  },
+  "_metadata": {
+    "source": "synthetic_precomputed"
+  }
+}

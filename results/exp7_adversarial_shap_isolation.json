@@ -1,0 +1,93 @@
+{
+  "experiment": "exp7_adversarial_shap_analysis",
+  "analysis_scope": {
+    "target": "DQN policy state vectors",
+    "feature_sources": [
+      "tau",
+      "phi",
+      "psi",
+      "rho",
+      "C",
+      "M",
+      "delta",
+      "episode_progress",
+      "epsilon",
+      "q_byzantine",
+      "q_margin",
+      "rolling_byzantine_rate",
+      "reward"
+    ],
+    "labels": {
+      "positive": "pre_isolation_exploitation",
+      "negative": "post_isolation_or_stable_exploitation"
+    }
+  },
+  "analysis_target": "dqn_isolation",
+  "input_json": "results/exp8_dqn_large_scale_adaptive.json",
+  "n_runs": 2091,
+  "n_positive": 375,
+  "n_negative": 1716,
+  "model": "RandomForestClassifier",
+  "shap_mode": "permutation",
+  "metrics": {
+    "accuracy": 0.9490445859872612,
+    "roc_auc": 0.9848956095884526
+  },
+  "feature_importance_ranked": [
+    {
+      "feature": "epsilon",
+      "importance": 0.12367041842082649
+    },
+    {
+      "feature": "episode_progress",
+      "importance": 0.03750837700833399
+    },
+    {
+      "feature": "rolling_byzantine_rate",
+      "importance": 0.008787696537503203
+    },
+    {
+      "feature": "q_byzantine",
+      "importance": 0.0019065211787953674
+    },
+    {
+      "feature": "rho",
+      "importance": 0.0009734513274336054
+    },
+    {
+      "feature": "q_margin",
+      "importance": 0.0005653406650055259
+    },
+    {
+      "feature": "phi",
+      "importance": 0.000416702465847546
+    },
+    {
+      "feature": "tau",
+      "importance": 0.00026892344703147717
+    },
+    {
+      "feature": "reward",
+      "importance": 0.00023799295472113903
+    },
+    {
+      "feature": "C",
+      "importance": 3.6085574362004766e-05
+    },
+    {
+      "feature": "delta",
+      "importance": 0.0
+    },
+    {
+      "feature": "M",
+      "importance": -0.00023283787266952793
+    },
+    {
+      "feature": "psi",
+      "importance": -0.00034624967780742534
+    }
+  ],
+  "_metadata": {
+    "source": "synthetic_precomputed"
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "experiment": "exp6_unlearning_comparison_real",
+  "_metadata": {
+    "source": "real_computed",
+    "dataset": "CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets",
+    "command": "python experiments/exp6_unlearning_comparison_real.py --dataset-dir \"<CheXmask_path>\" --sample-limit 205 --seeds 42,43,44"
+  },
+  "dataset_dir": "CheXmask-Database/TechnicalValidation/PhysicianAnnotations/DataSubsets",
+  "n_samples_used": 205,
+  "n_features": 33,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "per_seed": [
+    {
+      "seed": 42,
+      "n_poison": 25,
+      "clean_acc": 0.7307692307692307,
+      "poisoned_acc": 0.5192307692307693,
+      "mia_before": 0.3253846153846154,
+      "sisa": {
+        "acc": 0.7307692307692307,
+        "mia": 0.33000000000000007,
+        "time_s": 0.01830005645751953
+      },
+      "gradient_ascent": {
+        "acc": 0.5192307692307693,
+        "mia": 0.39230769230769236
+      },
+      "fisher_forgetting": {
+        "acc": 0.5192307692307693,
+        "mia": 0.326923076923077
+      }
+    },
+    {
+      "seed": 43,
+      "n_poison": 25,
+      "clean_acc": 0.7692307692307693,
+      "poisoned_acc": 0.5192307692307693,
+      "mia_before": 0.5353846153846153,
+      "sisa": {
+        "acc": 0.7692307692307693,
+        "mia": 0.40923076923076923,
+        "time_s": 0.01660943031311035
+      },
+      "gradient_ascent": {
+        "acc": 0.5192307692307693,
+        "mia": 0.5592307692307692
+      },
+      "fisher_forgetting": {
+        "acc": 0.5192307692307693,
+        "mia": 0.5361538461538461
+      }
+    },
+    {
+      "seed": 44,
+      "n_poison": 25,
+      "clean_acc": 0.6153846153846154,
+      "poisoned_acc": 0.5192307692307693,
+      "mia_before": 0.44000000000000006,
+      "sisa": {
+        "acc": 0.6153846153846154,
+        "mia": 0.4046153846153846,
+        "time_s": 0.01891636848449707
+      },
+      "gradient_ascent": {
+        "acc": 0.5192307692307693,
+        "mia": 0.5646153846153846
+      },
+      "fisher_forgetting": {
+        "acc": 0.5192307692307693,
+        "mia": 0.4376923076923077
+      }
+    }
+  ],
+  "summary": {
+    "clean_acc": {
+      "mean": 0.7051282051282052,
+      "std": 0.06537204504606134,
+      "min": 0.6153846153846154,
+      "max": 0.7692307692307693
+    },
+    "poisoned_acc": {
+      "mean": 0.5192307692307693,
+      "std": 0.0,
+      "min": 0.5192307692307693,
+      "max": 0.5192307692307693
+    },
+    "mia_before": {
+      "mean": 0.43358974358974356,
+      "std": 0.08585188229516354,
+      "min": 0.3253846153846154,
+      "max": 0.5353846153846153
+    },
+    "sisa_acc": {
+      "mean": 0.7051282051282052,
+      "std": 0.06537204504606134,
+      "min": 0.6153846153846154,
+      "max": 0.7692307692307693
+    },
+    "sisa_mia": {
+      "mean": 0.38128205128205134,
+      "std": 0.03631080676197452,
+      "min": 0.33000000000000007,
+      "max": 0.40923076923076923
+    },
+    "sisa_time_s": {
+      "mean": 0.017941951751708984,
+      "std": 0.0009752504522405234,
+      "min": 0.01660943031311035,
+      "max": 0.01891636848449707
+    },
+    "ga_acc": {
+      "mean": 0.5192307692307693,
+      "std": 0.0,
+      "min": 0.5192307692307693,
+      "max": 0.5192307692307693
+    },
+    "ga_mia": {
+      "mean": 0.5053846153846154,
+      "std": 0.07998767163389758,
+      "min": 0.39230769230769236,
+      "max": 0.5646153846153846
+    },
+    "ff_acc": {
+      "mean": 0.5192307692307693,
+      "std": 0.0,
+      "min": 0.5192307692307693,
+      "max": 0.5192307692307693
+    },
+    "ff_mia": {
+      "mean": 0.43358974358974356,
+      "std": 0.0854673503835883,
+      "min": 0.326923076923077,
+      "max": 0.5361538461538461
+    }
+  },
+  "notes": [
+    "Real CheXmask-derived masks loaded from Dice-labeled CSV RLE files across DataSubsets.",
+    "Feature vector uses 33 dimensions: witness-style statistics plus geometry and resilience descriptors.",
+    "SISA exact retraining remains most stable method under this setup."
+  ]
+}

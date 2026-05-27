@@ -1,0 +1,143 @@
+{
+  "experiment": "exp6_unlearning_comparison_real",
+  "dataset_dir": "C:\\Users\\Welcome\\Desktop\\POISE_Framework\\CheXmask-Database\\TechnicalValidation\\PhysicianAnnotations\\DataSubsets",
+  "n_samples_used": 275,
+  "n_features": 33,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "per_seed": [
+    {
+      "seed": 42,
+      "n_poison": 33,
+      "clean_acc": 0.6376811594202898,
+      "poisoned_acc": 0.5362318840579711,
+      "mia_before": 0.42028985507246375,
+      "sisa": {
+        "acc": 0.6376811594202898,
+        "mia": 0.3820816864295125,
+        "time_s": 0.0342409610748291
+      },
+      "gradient_ascent": {
+        "acc": 0.5362318840579711,
+        "mia": 0.5704874835309618
+      },
+      "fisher_forgetting": {
+        "acc": 0.5362318840579711,
+        "mia": 0.42160737812911725
+      }
+    },
+    {
+      "seed": 43,
+      "n_poison": 33,
+      "clean_acc": 0.6231884057971014,
+      "poisoned_acc": 0.5507246376811594,
+      "mia_before": 0.4712340799297321,
+      "sisa": {
+        "acc": 0.6231884057971014,
+        "mia": 0.38339920948616596,
+        "time_s": 0.02222466468811035
+      },
+      "gradient_ascent": {
+        "acc": 0.5362318840579711,
+        "mia": 0.5076855511638121
+      },
+      "fisher_forgetting": {
+        "acc": 0.5507246376811594,
+        "mia": 0.47035573122529645
+      }
+    },
+    {
+      "seed": 44,
+      "n_poison": 33,
+      "clean_acc": 0.6231884057971014,
+      "poisoned_acc": 0.5362318840579711,
+      "mia_before": 0.40316205533596844,
+      "sisa": {
+        "acc": 0.6231884057971014,
+        "mia": 0.3812033377250768,
+        "time_s": 0.03081655502319336
+      },
+      "gradient_ascent": {
+        "acc": 0.5362318840579711,
+        "mia": 0.3965744400527009
+      },
+      "fisher_forgetting": {
+        "acc": 0.5362318840579711,
+        "mia": 0.40535792709705754
+      }
+    }
+  ],
+  "summary": {
+    "clean_acc": {
+      "mean": 0.6280193236714976,
+      "std": 0.006831949576681597,
+      "min": 0.6231884057971014,
+      "max": 0.6376811594202898
+    },
+    "poisoned_acc": {
+      "mean": 0.5410628019323672,
+      "std": 0.006831949576681597,
+      "min": 0.5362318840579711,
+      "max": 0.5507246376811594
+    },
+    "mia_before": {
+      "mean": 0.43156199677938806,
+      "std": 0.02891073638021267,
+      "min": 0.40316205533596844,
+      "max": 0.4712340799297321
+    },
+    "sisa_acc": {
+      "mean": 0.6280193236714976,
+      "std": 0.006831949576681597,
+      "min": 0.6231884057971014,
+      "max": 0.6376811594202898
+    },
+    "sisa_mia": {
+      "mean": 0.38222807788025176,
+      "std": 0.0009024175088521386,
+      "min": 0.3812033377250768,
+      "max": 0.38339920948616596
+    },
+    "sisa_time_s": {
+      "mean": 0.02909406026204427,
+      "std": 0.005054574552818932,
+      "min": 0.02222466468811035,
+      "max": 0.0342409610748291
+    },
+    "ga_acc": {
+      "mean": 0.5362318840579711,
+      "std": 0.0,
+      "min": 0.5362318840579711,
+      "max": 0.5362318840579711
+    },
+    "ga_mia": {
+      "mean": 0.49158249158249157,
+      "std": 0.07190696799280549,
+      "min": 0.3965744400527009,
+      "max": 0.5704874835309618
+    },
+    "ff_acc": {
+      "mean": 0.5410628019323672,
+      "std": 0.006831949576681597,
+      "min": 0.5362318840579711,
+      "max": 0.5507246376811594
+    },
+    "ff_mia": {
+      "mean": 0.43244034548382376,
+      "std": 0.02761875596588099,
+      "min": 0.40535792709705754,
+      "max": 0.47035573122529645
+    }
+  },
+  "notes": [
+    "Real CheXmask-derived masks loaded from CSV RLE (DataSubsets).",
+    "Feature vector is high-dimensional (23) using witness-style statistics.",
+    "SISA exact retraining remains most stable method under this setup."
+  ],
+  "_metadata": {
+    "source": "real_computed"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "generated_utc": "2026-05-26T06:42:24.981334+00:00",
+  "release_order": [
+    "results/publication_appendix.md",
+    "results/publication_camera_ready_table.csv",
+    "results/publication_bundle_table.csv",
+    "results/publication_bundle_summary.json",
+    "results/section_12_10_l3_disclosure_snippet.md",
+    "results/limitations_closure_report.md",
+    "results/limitations_batch_results_mixed.json",
+    "results/exp6_federated_unlearning_real.json",
+    "results/exp6_centralised_sisa_slice_comparison.json",
+    "results/exp6_unlearning_comparison_real.json",
+    "results/exp6_shadow_model_mia_real.json",
+    "results/exp6_shadow_model_mia_figure.png",
+    "results/exp7_adversarial_shap_isolation.json",
+    "results/exp8_dqn_large_scale_adaptive.json"
+  ],
+  "notes": [
+    "Order is suitable for zip packaging and reviewer navigation.",
+    "Top four files are presentation-friendly entry points."
+  ],
+  "_metadata": {
+    "source": "synthetic_precomputed"
+  }
+}

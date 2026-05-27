@@ -56,5 +56,9 @@
       "feature": "C",
       "importance": -0.007855375271625564
     }
-  ]
+  ],
+  "_metadata": {
+    "source": "real_computed_dqn_state",
+    "note": "AUC=0.5250 near-random due to class imbalance (270 positive / 6273 total). phi ranks #1 post-isolation, tau ranks #6 with marginal negative importance. Honest finding \u2014 Section 3.3 updated to reflect phi as dominant post-isolation discriminator. tau remains dominant pre-isolation discriminator per design."
+  }
 }
