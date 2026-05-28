@@ -12,69 +12,6 @@ sns.set_palette("husl")
 # Create figures directory
 os.makedirs('results/figures', exist_ok=True)
 
-def fig_poise_justification_venn():
-    fig, ax = plt.subplots(figsize=(11, 4))
-    ax.axis('off')
-
-    requirements = ['Gradient poisoning', 'Stealthy behavioural attacks',
-                    'Membership inference', 'Right to erasure (GDPR Art.17)']
-    systems = ['PBFT', 'BFT-FL', 'SecAgg', 'Standalone\nSISA', 'POISE']
-    coverage = [
-        [True,  True,  True,  False, True],
-        [False, True,  False, False, True],
-        [False, False, False, False, True],
-        [False, False, False, True,  True],
-    ]
-
-    col_widths = [0.32, 0.12, 0.12, 0.12, 0.14, 0.12]
-    headers = ['Security / compliance requirement'] + systems
-    table_data = []
-    for i, req in enumerate(requirements):
-        row = [req]
-        for j in range(len(systems)):
-            row.append('✓' if coverage[i][j] else '✗')
-        table_data.append(row)
-
-    the_table = ax.table(
-        cellText=table_data,
-        colLabels=headers,
-        cellLoc='center',
-        loc='center',
-        colWidths=col_widths
-    )
-    the_table.auto_set_font_size(False)
-    the_table.set_fontsize(11)
-    the_table.scale(1, 2.2)
-
-    for (row, col), cell in the_table.get_celld().items():
-        cell.set_edgecolor('#cccccc')
-        cell.set_linewidth(0.5)
-        if row == 0:
-            cell.set_facecolor('#f0f0f0')
-            cell.set_text_props(fontweight='bold', color='black')
-            if col == 5:
-                cell.set_text_props(fontweight='bold', color='#185FA5')
-        else:
-            txt = cell.get_text().get_text()
-            if col == 0:
-                cell.set_facecolor('white')
-                cell.set_text_props(ha='left', color='black')
-            elif txt == '✓':
-                cell.set_facecolor('#f0fff4')
-                cell.set_text_props(color='#1D9E75', fontsize=14)
-            else:
-                cell.set_facecolor('#fff5f5')
-                cell.set_text_props(color='#E24B4A', fontsize=14)
-            if col == 5:
-                cell.set_facecolor('#eef4ff' if txt == '✓' else '#fff5f5')
-
-    ax.set_title('Security and compliance coverage across systems',
-                 fontsize=13, fontweight='bold', pad=12)
-    plt.tight_layout()
-    os.makedirs('results/figures', exist_ok=True)
-    plt.savefig('results/figures/fig_poise_justification_venn.png',
-                dpi=300, bbox_inches='tight')
-    plt.close()
 
 def fig_unlearning_comparison():
     """grouped bar chart from exp9_unlearning_comparison_2x2.json. X-axis: 4 method+data combinations.
@@ -277,19 +214,16 @@ def fig_shap_two_phase():
 
 # Generate all figures
 if __name__ == "__main__":
-    print("Generating figure 1: Security and Compliance Coverage...")
-    fig_poise_justification_venn()
-
-    print("Generating figure 2: Unlearning Comparison...")
+    print("Generating figure 1: Unlearning Comparison...")
     fig_unlearning_comparison()
 
-    print("Generating figure 3: Byzantine Convergence...")
+    print("Generating figure 2: Byzantine Convergence...")
     fig_byzantine_convergence()
 
-    print("Generating figure 4: MIA Bootstrap...")
+    print("Generating figure 3: MIA Bootstrap...")
     fig_mia_bootstrap()
 
-    print("Generating figure 5: SHAP Two-Phase...")
+    print("Generating figure 4: SHAP Two-Phase...")
     fig_shap_two_phase()
 
     print("All figures generated successfully!")
