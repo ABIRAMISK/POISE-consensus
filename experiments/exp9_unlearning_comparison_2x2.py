@@ -59,6 +59,7 @@ def load_chexmask_real():
         os.path.join(os.path.dirname(__file__), "..", "ai_agent", "chexmask_features.npy"),
         os.path.join(os.path.dirname(__file__), "..", "results", "chexmask_features.npz"),
         os.path.join(os.path.dirname(__file__), "..", "data", "chexmask_features.npz"),
+        os.path.join(os.path.dirname(__file__), "..", "CheXmask-Database", "TechnicalValidation", "IndividualRCA", "latent_space_train.npy"),
     ]
     for path in candidate_paths:
         if os.path.exists(path):
@@ -344,7 +345,7 @@ def main():
 
     all_results = {}
     for combo_name, (X, y, fn) in combos.items():
-        print(f"\n── {combo_name} ({'×'.join(combo_name.split('_')[-1:])})")
+        print(f"\n-- {combo_name} ({combo_name.split('_')[-1]})")
         per_seed = []
         for s in SEEDS:
             r = run_combination(combo_name, X, y, fn, seed=s)
@@ -381,7 +382,7 @@ def main():
 
     with open(OUT_FILE, "w") as f:
         json.dump(output, f, indent=2)
-    print(f"\n✓ Saved → {OUT_FILE}")
+    print(f"\nSaved -> {OUT_FILE}")
 
     # Quick summary table
     print("\n" + "=" * 60)

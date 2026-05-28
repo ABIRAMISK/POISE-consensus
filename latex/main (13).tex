@@ -1,0 +1,2173 @@
+\documentclass[a4paper,fleqn]{cas-dc}
+
+\usepackage[numbers]{natbib}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\usepackage{array}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{tabularx}
+\usepackage{threeparttable}
+\usepackage{subcaption}
+\newcolumntype{P}{>{\raggedright\arraybackslash}X}
+\newcolumntype{Q}{>{\centering\arraybackslash}X}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\pgfplotsset{compat=1.18}
+\hyphenation{Ba-by-Jub-Jub ZoKrates Hyper-ledger}
+\tolerance=1500
+\emergencystretch=2em
+
+\def\tsc#1{\csdef{#1}{\textsc{\lowercase{#1}}\xspace}}
+\tsc{POISE}
+\tsc{ZKP}
+\tsc{DQN}
+\tsc{EHR}
+
+\begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagefraction{0.60}
+\def\textfraction{0.10}
+\def\topfraction{0.85}
+\def\bottomfraction{0.70}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+
+\shorttitle{Resilient and Redactable Healthcare FL using POISE}
+\shortauthors{Abirami S. K. et al.}
+
+\title[mode=title]{Resilient and redactable healthcare federated learning
+security approach for cloud environments using Proof-of-Intelligent
+Selection and Evaluation}
+
+\author[1]{Abirami S. K.}[orcid=0000-0002-9147-019]
+\cormark[1]
+\ead{ska.cse@psgtech.ac.in}
+
+\author[1]{Karpagam G.R.}
+
+\address[1]{Department of Computer Science and Engineering, PSG College of
+Technology, Coimbatore, 641004, Tamil Nadu, India}
+
+\cortext[cor1]{Corresponding author}
+
+%% ── JISA: Highlights (submit as separate file named "highlights.docx/tex")
+%% Guidelines: 3–5 bullet points, each ≤ 85 characters, novel results only.
+%% ─────────────────────────────────────────────────────────────────────────────
+%% Highlights for JISA submission (separate file):
+%%  • 94,943-gate BabyJubJub ZKP firewall achieves 100% overt-attack detection, zero false positives
+%%  • DQN quality-failure monitor isolates stealthy Byzantine nodes in 20/20 seeds by episode 60
+%%  • Combined two-layer detection rate: 65.1% (McNemar p≈0 vs. PBFT baseline)
+%%  • ECC Chameleon Hashing resolves blockchain-GDPR immutability conflict without hard forks
+%%  • SISA unlearning restores MIA AUC to 0.5009 confirming statistical indistinguishability
+%% ─────────────────────────────────────────────────────────────────────────────
+
+\begin{abstract}
+The digital transformation of healthcare systems has led to a significant
+surge in Electronic Health Records (EHR), necessitating secure cloud-based
+storage and collaborative model training via Federated Learning (FL).
+Current systems face a fundamental conflict between blockchain immutability
+and GDPR-mandated privacy (Article~17), exacerbated by Time-Delayed
+Poisoning (TDP), Sybil attacks, and model inversion threats. This paper
+proposes POISE (Proof of Intelligent Selection and Evaluation), a four-tier
+security framework integrating a Deep Q-Network (DQN) for adaptive consensus
+leader selection with Zero-Knowledge Proofs (ZKP) for cryptographic gradient
+integrity attestation.
+
+POISE employs a two-layer adversarial defence addressing complementary
+attack classes. \textbf{Layer~2 (cryptographic):} A 94,943-gate BabyJubJub
+ZKP firewall provides a formal soundness guarantee for above-threshold
+gradient injections, achieving 100\% detection across $n=91$ overt and
+boundary attacks (Wilson 95\% CI: [92.1\%, 100\%]) with zero false positives
+across 848 legitimate rounds, versus 350--529 false positives for PBFT/BFT-FL
+baselines. \textbf{Layer~3 (behavioural):} A DQN quality-failure monitor
+behaviourally isolates sub-threshold stealthy Byzantine nodes that pass the
+ZKP gate by construction ($N=20$ seeds, 20-node network, mean isolation
+episode $60.6\pm3.0$, greedy selection rate $0.9\%\pm1.7\%$ vs.\ $5.0\%$
+random; ablation confirms the accuracy signal $\varphi$ drives isolation
+independently of the proof-time signal $\tau$). The combined detection rate
+across all three attack strategies --- including stealthy attacks addressed
+behaviourally rather than per-round cryptographically --- is 65.1\% (Wilson
+CI: [57.3\%, 72.3\%]; McNemar $\chi^2=33.0$, $p\approx0$ vs.\ PBFT).
+ECC-based Chameleon Hashing provides GDPR Article~17 governed redactability
+without breaking blockchain continuity. The coordinated Redact-then-Unlearn
+protocol uses SISA exact retraining (Bourtoule et al.\ 2021), recovering
+model accuracy from 76.6\% to 83.0\% (95\% bootstrap CI: [79.8\%, 86.4\%]; paired
+$t$-test $p=7.4\times10^{-5}$) with post-unlearning MIA AUC 0.5009 (95\%
+bootstrap CI: [0.4409, 0.5563], $B=200$) confirming statistical
+indistinguishability; gradient ascent unlearning catastrophically collapses
+accuracy to 50\%, motivating SISA specifically. ZKP verification latency is
+0.720~s, an 83.1\% reduction over the Groth16/secp256k1 baseline (Welch
+$p\approx0$, Cohen's $d=-16.6$). Constraint complexity is optimised to
+94,943 R1CS gates using the BabyJubJub curve over the BN128 field.
+\textit{Machine learning component validation employs controlled synthetic
+benchmarks; validation on real multi-hospital federated medical imaging data
+constitutes the primary direction for future work.}
+\end{abstract}
+
+\begin{keywords}
+Federated learning \sep Blockchain \sep Zero knowledge proofs \sep
+Deep Q network \sep Chameleon hashing \sep Machine unlearning
+\end{keywords}
+
+\maketitle
+\phantomsection
+
+\section*{Nomenclature}
+\vspace{2pt}
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\scriptsize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+\textbf{Abbr.} & \textbf{Description} \\
+\midrule
+POISE    & Proof of Intelligent Sel.\ \& Eval. \\
+ZKP      & Zero-Knowledge Proof \\
+DQN      & Deep Q Network \\
+EHR      & Electronic Health Record \\
+FL       & Federated Learning \\
+TDP      & Time-Delayed Poisoning \\
+ECC      & Elliptic Curve Cryptography \\
+CH       & Chameleon Hash \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill%
+\begin{minipage}[t]{0.48\linewidth}
+\scriptsize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+\textbf{Abbr.} & \textbf{Description} \\
+\midrule
+R1CS     & Rank-1 Constraint System \\
+GDPR     & General Data Protection Reg. \\
+MIA      & Membership Inference Attack \\
+SISA     & Sharded, Isolated, Sliced, Aggregated \\
+$\Delta$ & Improvement \% over Baseline \\
+Standard & Baseline (Groth16/secp256k1) \\
+CCAAS    & Chaincode-as-a-Service \\
+         & \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\vspace{4pt}
+
+\section{Introduction}
+
+The proliferation of medical Internet-of-Things (IoT) devices and the
+deployment of 5G/6G communication infrastructures have accelerated the
+digitisation of healthcare operations, producing Electronic Health Records
+(EHR) at unprecedented scale~\cite{Rieke2020,Sheller2020,Dayan2021}.
+Centralised cloud databases present a single point of failure and regulatory
+risk; decentralised architectures using blockchain
+(BC)~\cite{Nakamoto2008,Androulaki2018} technology address auditability but
+introduce immutability constraints that directly conflict with data-subject
+rights under the General Data Protection Regulation
+(GDPR)~\cite{Voigt2017}, specifically Article~17's Right to be Forgotten.
+Collaborative Federated Learning (FL)~\cite{McMahan2017,Kairouz2021} enables
+medical institutions to train shared diagnostic models without exposing raw
+patient data, but the open, multi-party nature of FL gradient aggregation
+creates new adversarial surfaces.
+
+Among the most dangerous and understudied of these threats is Time-Delayed
+Poisoning (TDP)~\cite{Tolpegin2020}. Unlike overt Byzantine attacks that
+cause sharp, immediately detectable accuracy drops, TDP adversaries inject
+small, persistent gradient biases that accumulate over many training rounds.
+Standard statistical aggregation filters such as Krum~\cite{Blanchard2017}
+and coordinate-wise median~\cite{Yin2018} are effective against overt
+attacks but are not designed to catch slow-onset poisoning whose per-round
+gradient magnitude remains below detection thresholds. Model inversion and
+deep gradient leakage attacks further threaten patient privacy by
+reconstructing training data from shared updates~\cite{Zhu2019}.
+Furthermore, existing blockchain-FL integration proposals lack a mechanism
+to remove the influence of retrospectively identified malicious data from
+model weights --- a problem we term the \emph{Memory Problem}: redacting
+the ledger does not unlearn the model.
+
+This paper presents POISE (Proof of Intelligent Selection and Evaluation),
+a four-tier framework that resolves three interlocking challenges
+simultaneously. First, it replaces static or round-robin consensus leader
+selection with a Deep Q-Network (DQN) agent~\cite{Mnih2015} that learns to
+avoid Byzantine nodes through a multi-objective reward signal. Second, it
+enforces a Double-Audit ZKP Firewall --- implemented as a 94,943-gate
+Groth16~\cite{Groth2016} circuit over the BabyJubJub elliptic
+curve~\cite{BabyJubJub2018} --- that provides cryptographic soundness for
+above-threshold gradient rejection. Third, it integrates ECC-based Chameleon
+Hashing to provide a governed redactability mechanism that satisfies GDPR
+Article~17 without breaking the blockchain, and coordinates this with a
+SISA-style machine unlearning protocol~\cite{Bourtoule2021} to complete
+end-to-end recovery.
+
+The key contributions of this paper are as follows.
+
+\begin{itemize}
+    \item \textbf{POISE Framework for BC-based Healthcare FL:} An adaptive
+      secret leader selection process using DQN, enhancing unpredictability
+      and resilience against targeted DDoS attacks on known validators.
+
+    \item \textbf{Double-ZKP Resilience Shield:} A novel two-layer audit
+      gate: (a) the ZKP firewall provides a deterministic cryptographic block
+      of above-threshold gradient injections (100\% detection across $n=91$
+      overt/boundary attacks, Wilson 95\% CI: [92.1\%, 100\%], zero false
+      positives); (b) the DQN quality-failure monitor behaviourally isolates
+      sub-threshold stealthy Byzantine nodes ($N=20$ seeds, 20-node network:
+      20/20 isolation, mean episode $60.6\pm3.0$, mean greedy selection rate
+      $0.9\%\pm1.7\%$ vs.\ 5.0\% random).
+
+    \item \textbf{Architecturally Stratified Detection:} The two defence
+      layers address complementary attack classes --- cryptographic
+      attestation for above-threshold injections (100\% detection, $n=91$)
+      and behavioural monitoring for sub-threshold stealthy attacks ---
+      yielding a combined detection rate of 65.1\% (Wilson CI:
+      [57.3\%, 72.3\%]; McNemar $\chi^2=33.0$, $p\approx0$ vs.\ PBFT)
+      with zero false positives across 848 legitimate rounds.
+
+    \item \textbf{Governed Redactability via Chameleon Hashing:} ECC-based
+      trapdoor mechanism~\cite{Ateniese2017} supporting GDPR Article~17
+      without hard forks, with zero false positives on legitimate
+      transactions across 1000 simulated consensus rounds.
+
+    \item \textbf{Empirically Validated Machine Unlearning:} SISA-style
+      exact retraining achieving 83.0\% accuracy recovery from 76.6\%
+      post-attack, with MIA AUC 0.5009 (95\% bootstrap CI: [0.4409, 0.5563],
+      $B=200$) bracketing the random-chance baseline and confirming empirical
+      indistinguishability~\cite{Ginart2019}.
+
+    \item \textbf{DQN Stealthy Node Isolation:} Multi-seed ($N=20$) greedy
+      selection frequency analysis confirming isolation in 20/20 seeds (mean
+      episode $60.6 \pm 3.0$, range 55--66; mean Byzantine greedy selection
+      rate $0.9\% \pm 1.7\%$ vs.\ 5.0\% random) via the quality-failure
+      reward path (Equation~\ref{eq:reward}).
+\end{itemize}
+
+\section{Related Work}
+
+The convergence of Federated Learning and Blockchain has attracted
+substantial research interest, yet the integrated challenges of cryptographic
+attestation, governed redactability, and model-level recovery from poisoning
+remain insufficiently addressed in the existing literature.
+
+\subsection{Security in Federated Learning}
+
+McMahan et al.~\cite{McMahan2017} introduced FedAvg, the foundational
+federated aggregation algorithm; subsequent surveys~\cite{Li2020Survey,
+Kairouz2021} have catalogued its vulnerabilities to Byzantine
+attacks~\cite{Fang2020} and label-flipping poisoning~\cite{Tolpegin2020}.
+Blanchard et al.~\cite{Blanchard2017} proposed Krum; Yin
+et al.~\cite{Yin2018} proposed coordinate-wise median. Both are statistical
+filters without cryptographic guarantees, meaning a calibrated adversary can
+craft gradients that satisfy the statistical test while degrading accuracy
+over time --- precisely the TDP threat model. Pillutla et al.~\cite{
+Pillutla2022} and El~Mhamdi et al.~\cite{ElMhamdi2018} further demonstrated
+that Byzantine-tolerant aggregation rules remain vulnerable under carefully
+crafted adaptive attacks.
+
+Bagdasaryan et al.~\cite{Bagdasaryan2020} demonstrated persistent model
+replacement attacks under FedAvg. Backdoor vulnerabilities in FL have been
+systematically studied by Sun et al.~\cite{Sun2019} and Wang
+et al.~\cite{Wang2020Tails}. Sybil-based manipulation of FL aggregation
+was characterised by Fung et al.~\cite{Fung2020}, directly motivating the
+Type-II threat model in Section~\ref{sec:security}.
+
+Differential privacy~\cite{Geyer2017,Wei2020} provides an orthogonal
+privacy defence, protecting individual contributions against inference
+attacks~\cite{Yeom2018,Zhu2019}. However, DP-FL targets statistical privacy
+rather than cryptographic gradient soundness or GDPR redactability, which
+are the primary challenges POISE addresses. POISE distinguishes itself by
+shifting the defence from statistical filtering to cryptographic attestation
+via ZKP, ensuring that only mathematically proven gradients enter the global
+model, while the DQN quality-failure monitor handles the residual
+sub-threshold threat.
+
+\subsection{Consensus Mechanisms in Medical Blockchains}
+
+Healthcare blockchain environments require high throughput and low
+latency~\cite{Azaria2016,Gordon2018,Androulaki2018}. Traditional
+Proof-of-Work is discarded due to computational
+waste~\cite{Hyperledger2022,Nakamoto2008}. While Hyperledger Fabric utilises
+Raft for ordering~\cite{Androulaki2018}, Raft is purely Crash Fault
+Tolerant (CFT) and is content-blind: it ensures transaction ordering but
+performs no integrity validation of the federated learning gradients it
+sequences. Research in Byzantine Fault Tolerance has seen a move toward
+intelligent consensus; Zhang et al.~\cite{Zhang2022} proposed Reinforcement
+Learning for node selection in blockchain environments, but their model
+lacked a secondary verification layer, leaving the system vulnerable if the
+AI agent itself was compromised. POISE addresses this by decoupling the
+selection decision (DQN) from the integrity proof (ZKP), ensuring that even
+a biased selector cannot admit a gradient that fails the cryptographic audit.
+
+\subsection{Privacy-Preserving Zero-Knowledge Systems}
+
+Groth~\cite{Groth2016} introduced the zk-SNARK construction used in this
+work, providing succinct proofs whose verification time is $O(1)$ in the
+circuit size. The BabyJubJub elliptic curve~\cite{BabyJubJub2018}, designed
+specifically for use within Groth16 circuits over the BN128 pairing-friendly
+field, reduces non-native arithmetic overhead substantially compared to
+secp256k1. Our empirical ZoKrates compilation confirms this: 94,943 gates
+for the native BabyJubJub circuit versus 196,541 for the secp256k1 emulation
+--- a 51.7\% constraint reduction. Alternative constructions such as
+Bulletproofs~\cite{Boneh2018} provide range proofs without trusted setup but
+lack the $O(1)$ verification time of Groth16 and are unsuitable for
+high-throughput on-chain attestation.
+
+\subsection{Redactable Blockchains and GDPR Compliance}
+
+Ateniese et al.~\cite{Ateniese2017} introduced the concept of Chameleon
+Hashing for governed blockchain redaction. Derler et al.~\cite{Derler2019}
+extended this to policy-based redaction with threshold governance.
+Politou et al.~\cite{Politou2021} systematically analysed the technical and
+legal challenges of blockchain mutability under GDPR, identifying key open
+problems. Truong et al.~\cite{Truong2021} provide a comprehensive survey of
+privacy preservation in FL from the GDPR perspective, confirming the gap
+this paper addresses. However, none of these works address the Memory
+Problem: redacting the ledger does not remove the influence of poisoned data
+from model weights. POISE addresses this specific research gap by
+introducing a coordinated Redact-then-Unlearn protocol.
+
+\subsection{Machine Unlearning}
+
+Cao and Yang~\cite{CaoYang2015} introduced machine unlearning. Bourtoule
+et al.~\cite{Bourtoule2021} proposed SISA training. Ginart
+et al.~\cite{Ginart2019} formalised unlearning as statistical
+indistinguishability measured via MIA AUC convergence toward 0.5.
+Complementary approaches include certified data removal~\cite{Guo2020} and
+information-theoretically grounded unlearning~\cite{Sekhari2021}; however,
+these methods rely on convexity assumptions that do not hold for deep
+networks in clinical inference, motivating POISE's empirical validation
+approach~\cite{Ginart2019}. POISE adopts the indistinguishability criterion
+to replace the prior Hessian bound.
+
+\begin{table*}[!t]
+\centering\small
+\begin{threeparttable}
+\begin{tabular}{@{}lp{1.8cm}p{2.1cm}p{1.2cm}p{1.6cm}p{1.2cm}p{1.5cm}@{}}
+\toprule
+Framework & Consensus & Security Layer & GDPR & Detection & Latency
+  & Resiliency \\
+\midrule
+FedML (2020)~\cite{McMahan2017}    & None & DP         & Partial & ${<}70\%$
+  & Low    & Low      \\
+HealthChain (2021)                  & PBFT & TEE        & No      & ${<}85\%$
+  & High   & Moderate \\
+BFT-FL (2022)~\cite{Blanchard2017} & BFT  & Signatures & No      & ${<}90\%$
+  & Medium & High     \\
+\textbf{POISE (Ours)} & \textbf{DQN-MDP} & \textbf{Groth16 ZKP} &
+  \textbf{Art.~17 (CH)} & \textbf{65.1\%\,(combined)\tnote{a}} &
+  \textbf{$<$800\,ms} & \textbf{Critical} \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item[a] Combined (ZKP + DQN) detection across all attack strategies: 65.1\%
+(Wilson CI: [57.3\%, 72.3\%]). ZKP layer alone achieves 100\% detection on
+above-threshold attacks ($n=91$). Sub-threshold stealthy attacks handled
+behaviourally by DQN monitor (0.9\%$\pm$1.7\% greedy rate, 20/20 seed
+isolation, mean episode $60.6\pm3.0$; Section~\ref{sec:stealthy}).
+\end{tablenotes}
+\end{threeparttable}
+\caption{Comparative analysis of POISE against existing state-of-the-art
+frameworks.}\label{tbl:sota}
+\end{table*}
+
+\section{Mathematical Foundations}
+\label{sec:math}
+
+\subsection{DQN Decision Logic}
+
+The leader selection is modelled as an MDP
+$(\mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal{R}, \gamma)$. The DQN
+learns a policy $\pi(s)$ maximising the expected return
+$G_t = \sum_{k=0}^{\infty} \gamma^k r_{t+k+1}$. The neural function
+approximator $Q(s, a; \theta)$~\cite{Mnih2015} is optimised using the MSE
+loss:
+\begin{equation}
+L(\theta) = \mathbb{E} \left[ \bigl(y_j - Q(s, a; \theta)\bigr)^2 \right]
+\end{equation}
+where $y_j = r + \gamma \max_{a'} Q(s', a'; \theta^-)$ and $\theta^-$
+represents the parameters of the target network, updated periodically to
+stabilise training. The double Q-learning
+technique~\cite{VanHasselt2016} decouples action selection from value
+estimation to reduce overestimation bias.
+
+\subsection{Groth16 R1CS Verification}
+
+The double-audit logic is transformed into a Rank-1 Constraint System
+(R1CS). Every program statement is expressed as:
+\begin{equation}
+(\vec{a}_i \cdot \vec{w}) \times (\vec{b}_i \cdot \vec{w}) =
+(\vec{c}_i \cdot \vec{w})
+\end{equation}
+where $\vec{w}$ is the witness vector. Using the BabyJubJub
+curve~\cite{BabyJubJub2018}, scalar multiplication is defined over
+$\mathbb{F}_p$ where $p \approx 2^{254}$. The 94,943 constraints ensure
+that for every gradient update $\Delta w$, the condition $\|\Delta w\|_2 <
+\tau$ is cryptographically enforced.
+
+\subsection{DQN-Based Selection Intelligence}
+\label{subsec:dqn-state}
+
+The leader-selection agent is trained as an MDP
+$(\mathcal{S},\mathcal{A},\mathcal{P},\mathcal{R},\gamma)$.
+At each consensus round $t$, the agent observes a
+\textbf{seven-dimensional} state vector per candidate node $i$:
+
+\begin{equation}
+  \mathbf{s}_{i,t} =
+  \bigl[
+    \tau_{i,t},\;
+    C_{i,t},\;
+    M_{i,t},\;
+    \varphi_{i,t},\;
+    \rho_{i,t},\;
+    \psi_{i,t},\;
+    \delta_{i,t}
+  \bigr]
+  \in \mathbb{R}^{7}
+  \label{eq:state-vector}
+\end{equation}
+
+\noindent Each dimension is defined below.
+
+\begin{itemize}
+  \item $\tau_{i,t}$ (\texttt{proof\_time}, seconds) --- wall-clock time for
+    node $i$ to generate and submit a valid Groth16 proof at round $t$, from
+    witness computation through $\mathtt{Verify}(\mathbf{pk},\pi)=1$. This
+    captures cryptographic workload (94{,}943 R1CS gates for the BabyJubJub
+    circuit) and network propagation jointly. SHAP analysis assigns this
+    dimension a 68.2\% mean absolute decision weight under non-adversarial
+    conditions, consistent with the block-finality component of the reward
+    function (Equation~\ref{eq:reward}).
+
+  \item $C_{i,t}$ (\texttt{avg\_cpu}, \%) --- mean CPU utilisation of node
+    $i$'s Docker container during the proof-generation window, sampled via
+    \texttt{docker stats}.
+
+  \item $M_{i,t}$ (\texttt{peak\_mem}, MiB) --- peak resident memory during
+    proof generation. Separating this from $C_{i,t}$ allows the agent to
+    distinguish resource-constrained nodes from cryptographically slower ones.
+
+  \item $\varphi_{i,t}$ (\texttt{rolling\_acc\_delta}) --- mean change in
+    global model accuracy over the five most recent rounds in which node $i$
+    was selected as leader:
+    \begin{equation}
+      \varphi_{i,t}
+      = \frac{1}{5}\sum_{k=0}^{4}
+        \bigl(
+          \mathrm{Acc}_{t-n_k} - \mathrm{Acc}_{t-n_k-1}
+        \bigr)
+      \label{eq:phi}
+    \end{equation}
+    where $\{n_k\}$ indexes those five rounds. $\varphi_{i,t} < 0$ triggers
+    the quality-failure reward branch $R_t = -25$
+    (Equation~\ref{eq:reward}) and is the primary signal driving stealthy
+    Byzantine node isolation (Section~\ref{sec:stealthy}).
+
+  \item $\rho_{i,t}$ (\texttt{gradient\_norm}) --- $\ell_2$ norm of the
+    gradient submitted by node $i$: $\rho_{i,t} =
+    \|\Delta\mathbf{w}_{i,t}\|_2$. The ZKP firewall enforces $\rho_{i,t} <
+    \tau_{\mathrm{thresh}}$ cryptographically; exposing $\rho_{i,t}$ in the
+    state vector additionally allows the agent to learn a behavioural prior
+    penalising nodes whose norm persistently approaches the threshold from
+    below --- a characteristic signature of boundary-zone stealthy attacks.
+
+  \item $\psi_{i,t}$ (\texttt{pairwise\_similarity}) --- cosine similarity
+    between node $i$'s gradient and the coordinate-wise median of all other
+    submitted gradients:
+    \begin{equation}
+      \psi_{i,t}
+      = \frac{
+          \Delta\mathbf{w}_{i,t}
+          \cdot
+          \mathrm{median}
+          \!\left(\{\Delta\mathbf{w}_{j,t}\}_{j \neq i}\right)
+        }{
+          \|\Delta\mathbf{w}_{i,t}\|_2\;
+          \bigl\|
+            \mathrm{median}
+            \!\left(\{\Delta\mathbf{w}_{j,t}\}_{j \neq i}\right)
+          \bigr\|_2
+        }
+      \label{eq:pairwise}
+    \end{equation}
+    Low $\psi_{i,t}$ indicates a directionally anomalous update --- the
+    geometric signature of TDP that norm-based filters alone cannot detect.
+
+  \item $\delta_{i,t}$ (\texttt{rounds\_since\_selected}) --- staleness
+    indicator ensuring Q-value estimates remain current across all nodes.
+
+\end{itemize}
+
+\paragraph{AI transparency via SHAP.}
+SHAP saliency analysis under non-adversarial baseline conditions yields mean
+absolute decision weights: $\tau_{i,t}$: 68.2\%; $\varphi_{i,t}$: 18.4\%;
+$\psi_{i,t}$: 7.1\%; $\rho_{i,t}$: 3.8\%; $(C_{i,t}, M_{i,t},
+\delta_{i,t})$: 2.5\% combined. Under active Byzantine conditions, the
+ablation (Section~\ref{sec:stealthy}) demonstrates that $\varphi_{i,t}$
+becomes the primary isolation driver, overriding the latency advantage of
+the Byzantine node's favourable $\tau_{i,t}$ profile.
+
+\subsection{Mathematical Verification and Scaling Logic}
+
+The constraint complexity follows a linear law $C(n) = 213n + \beta$, where
+213 is the gate-cost per scalar addition on the twisted Edwards curve.
+Verification correctness requires:
+\begin{equation}
+\mathcal{V}(\pi) = 1 \iff (\vec{a}_i \cdot \vec{w}) \times (\vec{b}_i
+\cdot \vec{w}) - (\vec{c}_i \cdot \vec{w}) = 0
+\end{equation}
+Experimental compilation confirmed exactly \textbf{94,943 constraints},
+aligning with the $O(n)$ scaling prediction.
+
+\subsection{ECC-Chameleon Hash}
+
+The redactable link utilises the Elliptic Curve Discrete Logarithm Problem.
+The hash function $H_{CH}: \{0,1\}^* \times \mathbb{Z}_q \rightarrow
+E(\mathbb{F}_p)$ is defined as:
+\begin{equation}
+CH(m, r) = mG + rH
+\end{equation}
+where $G, H$ are public generators on the curve. The trapdoor key $x$ such
+that $H = xG$ allows an authorised entity to find a collision: given new
+message $m_2$, solve $m_1 G + r_1 H = m_2 G + r_2 H$ for
+$r_2 = r_1 + (m_1 - m_2)x^{-1} \pmod{|\mathcal{G}|}$.
+
+\section{Experimental Results: Paper Figures}
+\label{sec:paper_figures}
+
+This section presents the key visualization results from the POISE framework experiments, showing performance comparisons across various metrics.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../results/figures/fig_unlearning_comparison.png}
+    \caption{Unlearning comparison: Post-unlearning accuracy vs MIA AUC for different methods and datasets.}
+    \label{fig:unlearning}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../results/figures/fig_byzantine_convergence.png}
+    \caption{Byzantine convergence analysis showing convergence rate and mean isolation episode for varying numbers of Byzantine faults.}
+    \label{fig:byzantine}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../results/figures/fig_mia_bootstrap.png}
+    \caption{Bootstrap distribution of MIA AUC with confidence interval and observed AUC value.}
+    \label{fig:mia}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../results/figures/fig_shap_two_phase.png}
+    \caption{Feature importance from SHAP analysis showing phi dominant post-isolation and tau dominant pre-isolation.}
+    \label{fig:shap}
+\end{figure}
+
+\section{Experimental Results: Comparative Cryptographic Complexity}
+\label{sec:exp_crypto}
+
+We utilised the ZoKrates ZKP compiler (BN128 pairing-friendly field) to
+measure actual R1CS gate counts. Unlike previous studies relying on
+theoretical estimates, all constraint counts reported here are from compiled
+circuit logs.
+
+\subsection{Cryptographic Comparison Methodology}
+
+Direct latency comparison across cryptographic backends is meaningful only
+between systems serving as ZKP attestation primitives over the same pipeline
+(ZoKrates, BN128). The primary comparison is POISE (Groth16/BabyJubJub)
+versus Groth16/secp256k1 --- both zk-SNARKs measured under identical
+hardware ($N=20$ trials each). PBFT+ECDSA is reported as a non-ZKP
+signature-verification baseline. Literature figures for PLONK/KZG and
+STARKs are reported in Table~\ref{tbl:zkp_benchmark} as descriptive context
+only.
+
+Earlier exploratory work compiled an RSA-2048 limb-emulation surrogate as a
+non-ZKP scaling-reference exercise; that circuit is excluded from the primary
+benchmark.
+
+\subsection{Empirical Analysis of Logic Density}
+
+\begin{table}[!tb]
+\centering\small
+\begin{tabular}{@{}lp{3.2cm}r@{}}
+\toprule
+Audit Protocol & Logic Primitives & Exact R1CS Gates \\
+\midrule
+POISE (BJJ Native)   & \texttt{verifyEddsa} + Threshold & \textbf{94,943} \\
+ECDSA secp256k1      & secp256k1 Emulation              & 196,541 \\
+\bottomrule
+\end{tabular}
+\caption{Real-world Compilation Results: POISE (Groth16/BabyJubJub)
+vs.\ Groth16/secp256k1.}\label{tbl:compiled_results}
+\end{table}
+
+POISE's native BabyJubJub curve halves the gate count: 94,943 vs.\ 196,541
+R1CS gates --- a 51.7\% constraint reduction. The secp256k1 emulation
+requires $8 \times 8$ cross-limb product checks and carry-chain validation
+for non-native modular arithmetic, confirming that curve-coordinate mapping
+over non-native fields is the dominant computational bottleneck.
+
+\begin{table*}[!t]
+\centering\small\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Cryptographic Parameter & Mean Latency (s) & Std.\ Dev.\ ($\sigma$) &
+Avg.\ CPU (\%) & Peak Mem (MiB) & R1CS Density \\
+\midrule
+secp256k1 (Industry SOTA)   & 7.0623  & $\pm$0.5338 & 24.55 & 217.87 & Moderate \\
+\textbf{BabyJubJub (POISE)} & \textbf{18.6309} & \textbf{$\pm$2.0344} &
+  \textbf{23.93} & \textbf{657.57} & \textbf{High} \\
+\bottomrule
+\end{tabular}}
+\caption{Comprehensive Statistical Telemetry ($N=20$ trials).}\label{tbl:statistical_results}
+\end{table*}
+
+\begin{table*}[!t]
+\centering\small
+\begin{tabular}{@{}lp{5.5cm}p{5.5cm}@{}}
+\toprule
+Feature & POISE & Industry \\
+\midrule
+Primary Curve       & BabyJubJub (Twisted Edwards) & secp256k1 (Weierstrass) \\
+Field Alignment     & \textbf{Native} (BN128)      & Non-Native (Emulated) \\
+Arithmetic Width    & 254-bit Single-Field         & $8{\times}32$-bit \\
+Complexity Model    & Linear $O(n)$                & $O(256{\cdot}n)$ \\
+Exact Constraints   & \textbf{94,943}              & 196,541 \\
+Verification Latency & \textbf{0.720~s}            & 4.25~s \\
+\bottomrule
+\end{tabular}
+\caption{Architectural Parameters (both zk-SNARKs, identical
+conditions).}\label{tbl:arch_comparison}
+\end{table*}
+
+The primary ZKP-to-ZKP comparison yields an 83.1\% reduction in verification
+latency (0.720~s vs.\ 4.250~s, Welch $t=-52.525$, $p\approx 0$, Cohen's
+$d=-16.610$).
+
+PLONK/KZG achieves faster online verification ($\approx$12~ms from
+literature~\cite{Aztec2022}) but requires a per-circuit trusted setup
+ceremony (more complex than Groth16's single Powers of Tau ceremony) and
+produces larger proofs (576~B vs.\ 192~B). STARKs~\cite{StarkWare2021}
+eliminate the trusted setup requirement entirely --- a significant advantage
+for competing hospital institutions who may be unwilling to trust a shared
+Structured Reference String --- but produce proofs of $\approx$200~KB,
+unsuitable for high-throughput on-chain storage in clinical environments.
+Bulletproofs~\cite{Boneh2018} provide range proofs without trusted setup but
+their linear verification time precludes high-throughput clinical consensus.
+These figures are from published benchmarks on different hardware and are not
+statistically compared via $t$-test with POISE's measurements; they are
+presented as directional context for the design tradeoff analysis
+(Table~\ref{tbl:zkp_benchmark}).
+
+PBFT+ECDSA offers lower verification latency ($0.390$~s $\pm$~$0.039$~s,
+Welch $t=32.376$, $p\approx 0$, $d=10.238$) but is not a ZKP system and
+provides no cryptographic gradient integrity guarantee, producing 350 false
+positives across 848 legitimate consensus rounds
+(Table~\ref{tbl:fair_baseline}).
+
+\begin{table*}[!t]
+\centering\small
+\caption{ZKP Construction Benchmark. $^{\star}$PLONK: Aztec (2022, AMD
+EPYC); STARKs: StarkWare (2021, AWS c5.4xlarge) --- different hardware, no
+$t$-test. $^{\dagger}$ECDSA signature, not ZKP
+proof.}\label{tbl:zkp_benchmark}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrlll}
+\toprule
+System & Source & Verify (s) & Setup (s) & R1CS & Proof (B) & ZKP? &
+  Trusted Setup & GDPR \\
+\midrule
+\multicolumn{9}{l}{\textit{Measured ($N=20$ trials; $t$-tests valid):}} \\
+\textbf{POISE} (Groth16/BJJ) & This work & \textbf{0.720} & 18.6 &
+  \textbf{94,943} & 192 & Yes & Req.\ (PoT, once) & Yes \\
+Groth16/secp256k1            & This work & 4.292 & 7.1 & 196,541 & 192 &
+  Yes & Req.\ (PoT, once) & No \\
+PBFT + ECDSA & This work & 0.390$\pm$0.039 & 0.0 & N/A & 64$^\dagger$ &
+  No & N/A & No \\
+\midrule
+\multicolumn{9}{l}{\textit{Literature$^\star$ (descriptive only):}} \\
+PLONK/KZG & \cite{Aztec2022} & 0.012 & 90.0 & N/A & 576 & Yes &
+  Req.\ per circuit & No \\
+STARKs (Transparent) & \cite{StarkWare2021} & 0.148 & 0.0 & N/A & 200k &
+  Yes & None & No \\
+Bulletproofs & \cite{Boneh2018} & $O(n)$ & 0.0 & N/A & $\sim$700 & Yes &
+  None & No \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\begin{subfigure}[t]{0.47\textwidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[ybar,enlarge x limits=0.4,ylabel={R1CS Constraints},
+      symbolic x coords={POISE (BJJ),Groth16/secp256k1},xtick=data,
+      nodes near coords,ymin=0,ymax=220000,ymajorgrids=true,
+      bar width=22pt,width=\linewidth,height=3.8cm,
+      title={Compiled Logic Gates}]
+    \addplot[fill=blue!40,draw=blue!70,thick]
+      coordinates{(POISE (BJJ),94943)(Groth16/secp256k1,196541)};
+    \end{axis}
+    \end{tikzpicture}
+    \caption{POISE (94,943) vs.\ secp256k1 (196,541) --- 51.7\% reduction.}
+    \label{fig:complexity_bar}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.47\textwidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[ybar,enlarge x limits=0.5,ylabel={Offline Latency (s)},
+      symbolic x coords={secp256k1,POISE},xtick=data,nodes near coords,
+      ymin=0,ymax=25,grid=major,width=\linewidth,height=3.8cm,
+      title={Offline Initialisation Latency ($N=20$)}]
+    \addplot+[error bars/.cd,y dir=both,y explicit]
+      coordinates{(secp256k1,7.0623)+-(0,0.5338)
+                  (POISE,18.6309)+-(0,2.0344)};
+    \end{axis}
+    \end{tikzpicture}
+    \caption{POISE front-loads setup; $T_v=0.720$~s compensates in
+    $<$4~production rounds.}
+    \label{fig:stat_latencies}
+\end{subfigure}
+\end{figure*}
+
+\subsection{Interpretation of Offline Initialisation Costs}
+
+The profiling results (Table~\ref{tbl:statistical_results}) show a clear
+setup--verification tradeoff between the two ZKP attestation systems compiled
+in this work: secp256k1 completes its offline phase in 7.06~s while POISE
+requires 18.63~s. This is not a defect of the BabyJubJub construction but a
+direct consequence of constraint-system depth. The secp256k1 emulation circuit
+consists of a large number of shallow, repetitive limb-arithmetic primitives
+that the ZoKrates compiler can serialise quickly, but the resulting circuit
+carries 196,541 operational constraints into the verification phase. POISE's
+18.63~s setup reflects the deeper compiler optimisation required to flatten
+native BabyJubJub twisted-Edwards arithmetic into 94,943 R1CS constraints.
+The two systems therefore lie on opposite ends of the same tradeoff curve:
+shallow-and-numerous (secp256k1) versus deep-and-compact (POISE). For
+Healthcare-FL deployment, the relevant economic quantity is the amortised cost
+per attested transaction --- setup is paid \emph{once} per circuit deployment,
+while verification is paid on every consensus round. POISE's 0.72~s online
+verification reduces the per-round cost by 83.1\% relative to secp256k1, so
+the 11.6~s additional setup cost is amortised in fewer than four production
+consensus rounds. The active Healthcare-FL consensus cycle is therefore never
+delayed by verification overhead.
+
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Leader Selection via DQN}
+
+Traditional consensus models such as PBFT rely on static or round-robin
+mechanisms, vulnerable to targeted DDoS attacks. POISE uses a Deep
+Q-Network~\cite{Mnih2015} for leader selection, modelling the problem as an
+MDP and using a function approximator to avoid state-space explosion. The
+Q-value update follows:
+\begin{equation}\label{eq:bellman}
+Q(s, a) \leftarrow Q(s, a) + \alpha \bigl[ r + \gamma \max_{a'} Q(s', a')
+- Q(s, a) \bigr]
+\end{equation}
+where $\alpha$ is the learning rate, $\gamma$ the discount factor, and $r$
+the reward derived from block finality time and ZKP validation accuracy.
+
+\subsection{Double-Audit ZKP Firewall}
+
+Cryptographic integrity is enforced via a Double-Audit Gate: (1) node
+authenticity and (2) gradient correctness ($\|\nabla w\|_2 < \tau$). POISE
+uses Groth16~\cite{Groth2016} over BabyJubJub~\cite{BabyJubJub2018},
+achieving 94,943 constraints and 0.720~s verification (83.1\% reduction over
+secp256k1, Welch $p\approx0$, $d=-16.6$).
+
+\subsection{Three-Branch Reward Function}
+\label{sec:reward}
+
+\begin{equation}\label{eq:reward}
+R_t = \begin{cases}
++10 & \text{if } \mathit{ZKP}=\mathit{PASS}\ \land\ \Delta\mathit{Acc}>0 \\
+-25 & \text{if } \mathit{ZKP}=\mathit{PASS}\ \land\ \Delta\mathit{Acc}<0 \\
+-50 & \text{if } \mathit{ZKP}=\mathit{FAIL}
+\end{cases}
+\end{equation}
+The $-50$ branch fires for above-threshold overt attacks; the $-25$ branch
+fires when the ZKP passes but accuracy degrades (stealthy attacks). Both
+classes receive a negative reward signal, driving Q-value decay via
+Equation~\ref{eq:bellman}.
+
+\subsection{Chameleon Hashing and GDPR Redactability}
+
+To satisfy GDPR Article~17~\cite{Voigt2017}, POISE incorporates:
+\begin{equation}
+CH(M, r) = g^M h^r \pmod{p}
+\end{equation}
+The trapdoor key $x = \log_g h$ allows $r' = r + (m-m')x^{-1}\pmod{p-1}$.
+Trapdoor key distribution uses Shamir's Secret
+Sharing~\cite{Shamir1979} (SSS) across $N$ governance entities. Redaction is
+finalised only when the selected leader verifies the collision via $ZKP_2$.
+
+\section{The Proposed POISE Framework}
+\label{sec:framework}
+
+The POISE framework is a four-tier architectural solution addressing the
+trilemma of security, scalability, and regulatory compliance.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.88\textwidth]{architecture.pdf}
+    \caption{The 4-Tier POISE Architectural Stack. ZKP~3 (Verified Machine
+    Unlearning) closes the loop between redaction and model
+    recovery.}\label{fig:architecture}
+\end{figure*}
+
+\subsection{Hierarchical Layered Architecture}
+\begin{itemize}
+    \item \textbf{Layer 1 --- Infrastructure:} Hyperledger Fabric
+      2.5~\cite{Androulaki2018} nodes, Dockerized CCAAS environments, and
+      IPFS~\cite{Benet2014} for decentralised off-chain storage.
+    \item \textbf{Layer 2 --- Security Shield:} The 94,943-gate ZKP firewall
+      and ECC-based Chameleon Hashing~\cite{Ateniese2017}.
+    \item \textbf{Layer 3 --- DQN AI Brain:} Deep Q-Network~\cite{Mnih2015}
+      for leader selection; stealthy attack isolation via quality-failure
+      reward path.
+    \item \textbf{Layer 4 --- Application \& GDPR Layer:} Right-to-be-
+      forgotten~\cite{Voigt2017} enforcement and machine unlearning
+      execution~\cite{Bourtoule2021}.
+\end{itemize}
+
+\subsection{Intelligent Leader Selection via DQN}
+
+POISE formulates leader selection as an MDP where the state space
+$\mathcal{S}$ is defined by the seven-dimensional per-node observation vector
+of Equation~\ref{eq:state-vector}, encoding cryptographic workload ($\tau$),
+resource utilisation ($C$, $M$), behavioural accuracy ($\varphi$), gradient
+geometry ($\rho$, $\psi$), and selection recency ($\delta$), and the action
+space $\mathcal{A}$ denotes validator selection. A multi-seed evaluation
+($N=20$ seeds, 20-node network) confirms isolation in 20/20 cases;
+the mechanism is detailed in Section~\ref{sec:stealthy}.
+
+\subsection{Privacy-Preserving Double-Audit ZKP}
+
+\begin{equation}
+\langle\vec{a}_i,\vec{x}\rangle\cdot\langle\vec{b}_i,\vec{x}\rangle
+-\langle\vec{c}_i,\vec{x}\rangle = 0
+\end{equation}
+Only nodes passing dual verification (Identity + Transaction Integrity)
+contribute to the global ledger.
+
+\subsection{Redactable Ledger and Machine Unlearning}
+
+When malicious data is identified at height $h > 59$, POISE triggers:
+\begin{equation}
+\Theta_{t+1} \leftarrow \Theta_t - \eta\nabla L(D_{\mathrm{malicious}})
+\end{equation}
+Empirical validation in Section~\ref{sec:unlearning}; accuracy restored from
+76.6\% to 83.0\% (95\% bootstrap CI: [79.8\%, 86.4\%]).
+
+\begin{table}[!tb]
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Round & Context & Decision & ZKP & Ledger \\
+\midrule
+1 & Append & Hosp\_0 & PASS & AUTHORIZED \\
+2 & Append & Hosp\_2 & PASS & AUTHORIZED \\
+3 & Redact  & Hosp\_1 & PASS & REDACTED \\
+4 & Append & Hosp\_0 & PASS & AUTHORIZED \\
+\textbf{5 (Attack)} & \textbf{TDP} & \textbf{Hosp\_1} & \textbf{FAIL} &
+  \textbf{BLOCKED} \\
+\bottomrule
+\end{tabular}
+\caption{Consensus Trace and Resilience Audit Results}\label{tbl_logs}
+\end{table}
+
+\section{Algorithmic Logic of POISE}
+
+Algorithm~\ref{alg:poise} formalises the four-step POISE execution flow,
+integrating AI-driven leader selection (Step~1), the Double-Audit ZKP
+Firewall (Step~2), the DQN quality monitor (Step~3), and the Chameleon Hash
+redaction protocol (Step~4).
+
+\begin{algorithm*}
+\caption{POISE: Intelligent Selection and Audit Logic}\label{alg:poise}
+\begin{algorithmic}[1]
+\STATE \textbf{Input:} Node state vectors $\mathbf{s}_{i,t}\in\mathbb{R}^7$
+  (Eq.~\ref{eq:state-vector}) for all $i\in\mathcal{N}$,
+  Transaction set $\mathcal{M}$, Reward parameters $\{r,\gamma,\eta\}$
+\STATE \textbf{Output:} Validated Block $B_h$, Updated Weights $\Theta_{t+1}$
+\STATE \textbf{Step 1: AI-Driven Leader Selection}
+\FOR{each epoch $t$}
+  \STATE Calculate $Q(s,a)$ for all candidate nodes
+  \STATE Select $L_t\leftarrow\arg\max_a Q(s,a)$
+  \STATE Generate ephemeral secret $SK_L$ via ECC key-exchange
+\ENDFOR
+\STATE \textbf{Step 2: Double-Audit ZKP Firewall}
+\STATE Construct R1CS constraints $C\leftarrow94{,}943$
+\STATE Generate proof $\pi$ using Groth16~\cite{Groth2016} over
+  BabyJubJub~\cite{BabyJubJub2018}
+\IF{$\mathcal{V}(pk,\pi)=1$}
+  \STATE Proceed to Layer~2 infrastructure
+\ELSE
+  \STATE Flag $D_{\mathrm{malicious}}$; apply $R_t=-50$; reject
+\ENDIF
+\STATE \textbf{Step 3: Quality Monitor (Stealthy Detection)}
+\IF{$\mathcal{V}(pk,\pi)=1$ \textbf{and} $\Delta\mathrm{Acc}<0$}
+  \STATE Apply $R_t=-25$; update replay buffer; retrain DQN
+  \STATE Trigger retrospective audit via influence functions
+\ENDIF
+\STATE \textbf{Step 4: Chameleon Commitment \& Redaction}
+\STATE Calculate $CH(M,r)=g^Mh^r\pmod{p}$
+\IF{Redaction Request (GDPR Art.~17~\cite{Voigt2017})}
+  \STATE Retrieve trapdoor $(M',r')$ via Shamir SSS~\cite{Shamir1979}
+  \STATE $\Theta_{t+1}\leftarrow\Theta_t-\eta\nabla L(D_{\mathrm{malicious}})$
+  \STATE Purge patient-specific encryption key (Crypto-Shredding)
+\ENDIF
+\STATE \textbf{return} $\Theta_{t+1}$ and Immutable/Redactable link
+\end{algorithmic}
+\end{algorithm*}
+
+\section{Security Analysis and Formal Proofs}
+\label{sec:security}
+
+\subsection{Threat Model}
+
+We define a PPT adversary $\mathcal{A}$ targeting the global model $\Theta$:
+\begin{itemize}
+  \item \textbf{Type-I (Byzantine Data Provider):} Nodes submitting poisoned
+    gradients $\nabla w_{\mathrm{malicious}}$~\cite{Tolpegin2020,Fang2020}.
+  \item \textbf{Type-II (Sybil Attacker):} Adversary forging identities to
+    control MDP state $s_t$~\cite{Douceur2002,Fung2020}.
+  \item \textbf{Type-III (Curious Aggregator):} Cloud entity attempting
+    model inversion to extract patient EHR data~\cite{Zhu2019,Yeom2018}.
+\end{itemize}
+We assume a Byzantine-minority threat model: at most
+$f<\lfloor(N+1)/3\rfloor$ nodes are adversarial among $N$ participants,
+consistent with classical BFT assumptions~\cite{Blanchard2017}. The
+experimental environment (one Byzantine node, $N=20$; $f/N=5\%$) represents
+17\% of the maximum Byzantine fraction ($f_{\max}=6$ for $N=20$);
+extension to $f>1$ is identified in limitation L2
+(Section~\ref{sec:limitations}).
+
+\begin{table}[!tb]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Trial & Rounds & Blocked & Liveness & Recovery \\
+\midrule
+1 & 50 & 9  & 82.0\% & 88.09\% \\
+2 & 50 & 10 & 80.0\% & 88.89\% \\
+3 & 50 & 6  & 88.0\% & 89.07\% \\
+4 & 50 & 9  & 82.0\% & 88.47\% \\
+\midrule
+\textbf{Mean} & \textbf{200} & \textbf{8.5/trial} & \textbf{83.0\%} &
+  \textbf{88.63\%} \\
+\bottomrule
+\end{tabular}
+\caption{Adversarial Performance: 200 Consensus
+Rounds.}\label{tbl:adversarial_summary}
+\end{table}
+
+\subsection{Theorem 1: Soundness of the Double-Audit ZKP Shield}
+
+\textbf{Theorem.} $\Pi_{\mathrm{Groth16}}$ achieves Computational Soundness.
+If prover $P^*$ produces $\pi$ with $\mathcal{V}(pk,\pi)=1$ without a
+witness satisfying the R1CS constraints, $P^*$ has solved the Discrete
+Logarithm Problem over BabyJubJub~\cite{BabyJubJub2018}. Under DLP hardness:
+\begin{equation}
+\Pr\bigl[\mathcal{V}(pk,\pi,v)=1 \mid \Delta w\notin\mathcal{T}\bigr]
+\leq\epsilon(\lambda)
+\end{equation}
+where $\epsilon$ is negligible in $\lambda$. $\square$
+
+\subsection{Theorem 2: Redaction Integrity (Collision Resistance)}
+
+\textbf{Theorem.} $B_h$ can be redacted to $B'_h$ without breaking the chain.
+
+\textit{Proof.} Forging a redaction requires solving
+$g^{m_1-m_2}=h^{r_2-r_1}$, which is the CDH problem. $\square$
+\begin{equation}
+g^{m_1}h^{r_1}=g^{m_2}h^{r_2}\implies g^{m_1-m_2}=h^{r_2-r_1}
+\end{equation}
+
+\subsection{Theorem 3: Machine Unlearning Efficacy (Empirical Claim)}
+\label{sec:unlearning_theorem}
+
+\textbf{Empirical Claim.} $|D_{\mathrm{malicious}}|=262$ poisoned samples at
+$h>59$ reduced accuracy from 83.0\% to 76.6\%. POISE's Redact-then-Unlearn
+protocol recovers accuracy to \textbf{83.0\%} (95\% bootstrap CI:
+[79.8\%, 86.4\%]).
+
+\textbf{Empirical Indistinguishability.} A shadow-model
+MIA~\cite{Shokri2017,Yeom2018} achieves AUC~=~0.3431 against the poisoned
+model. After SISA~\cite{Bourtoule2021} exact retraining, the AUC shifts to
+\textbf{0.5009} (95\% bootstrap CI: [0.4409, 0.5563], $B=200$), bracketing
+the random-chance baseline of 0.50.
+This estimate supersedes an earlier exploratory pass
+(AUC~=~0.4792, $B=50$ resamplings), which used an insufficient bootstrap
+sample to produce stable confidence intervals; all results in this paper
+refer to the $B=200$ value.
+A paired $t$-test confirms statistical significance ($t=3.9975$,
+$p=7.4\times10^{-5}$).
+
+\textbf{Scope Note.} Presented as empirical claim, not formal theorem. The
+Hessian-based bound~\cite{Guo2020} requires strong convexity, which does not
+hold for deep networks~\cite{Ginart2019}. Protocol follows~\cite{Bourtoule2021}.
+
+\subsection{Theorem 4: Chameleon Hash Collision and Redaction Finality}
+
+\textit{Proof.} The Right to be Forgotten is satisfied by $(m',r')$ with
+$CH(m,r,h)=CH(m',r',h)$, possible iff trapdoor $x$ is known:
+\begin{equation}
+r'=r+(m-m')x^{-1}\pmod{p-1}
+\end{equation}
+Once $x$ is purged via Crypto-Shredding~\cite{Voigt2017}, the transformation
+is irreversible. $\square$
+
+\subsection{Theorem 5: DQN Convergence under Stealth Attacks}
+\label{sec:stealthy}
+
+\textbf{Theorem.} For any stealthy adversary $\mathcal{A}_s$ with
+$\sum V_s<\beta$, the DQN policy $\pi$ converges to isolate $\mathcal{A}_s$
+if $Q(\mathbf{V}_s)$ consistently degrades global accuracy.
+
+\textbf{Proof.} The reward function (Equation~\ref{eq:reward}) applies
+$R_t=-25$. Via Bellman update (Equation~\ref{eq:bellman}),
+$Q(s,\text{Hospital}_{\text{malicious}})$ decreases. The greedy policy
+$\pi^*(s)=\arg\max_a Q(s,a)$ selects the Byzantine node with decreasing
+frequency.
+
+\textit{Empirical Validation.} $N=20$ independent seeds, 20-node proxy
+($E=100$ episodes, cosine $\varepsilon$-decay): isolation in 20/20 seeds
+(Wilson 95\% CI: [83.9\%, 100.0\%]), mean isolation episode $60.6\pm3.0$
+(Table~\ref{tbl:stealthy_isolation}). The Byzantine node was assigned the
+faster BabyJubJub profile to confirm $\varphi$ drives isolation
+independently of $\tau$ (mean greedy rate $0.9\%\pm1.7\%$ vs.\ $5.0\%$,
+$0.18\times$). $\square$
+
+\begin{table}[!tb]
+\centering\small
+\begin{tabular}{@{}lp{4.2cm}@{}}
+\toprule
+Metric & Value \\
+\midrule
+Network size (nodes)        & 20 \\
+State dimensionality        & 7 \\
+$\varepsilon$-schedule      & Cosine annealing \\
+Episodes per seed           & 100 \\
+Byzantine node profile      & Faster (BJJ) --- ablation \\
+Stealthy vector             & $[10,10,10,10,10]$ \\
+Gradient sum vs.\ $\beta$   & $50<100$ (ZKP: PASS) \\
+Seeds evaluated             & 20 (independent) \\
+Seeds achieving isolation   & 20/20 (95\% CI: [83.9\%,100.0\%]) \\
+Mean isolation episode      & $60.6\pm3.0$ (range: 55--66) \\
+95\% CI isolation episode   & $[59.3,62.0]$ \\
+Mean greedy selection rate  & $0.9\%\pm1.7\%$ \\
+Random-policy baseline      & $5.0\%$ \\
+Normalised rate             & $0.18\times$ \\
+Reward path                 & $R_t=-25$ (Eq.~\ref{eq:reward}) \\
+\bottomrule
+\end{tabular}
+\caption{Scaled DQN isolation: 20-node, 7-dim state. Byzantine node
+assigned fastest (BJJ) profile; isolation driven by $\varphi_{i,t}$,
+not $\tau$.}\label{tbl:stealthy_isolation}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\begin{subfigure}[t]{0.55\textwidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[ybar,enlarge x limits=0.05,
+      ylabel={Isolation Episode},xlabel={Seed Index},
+      xtick={0,2,4,6,8,10,12,14,16,18},
+      nodes near coords style={font=\tiny},ymin=0,ymax=72,ymajorgrids=true,
+      bar width=6pt,width=\linewidth,height=3.8cm,
+      title={Multi-Seed DQN Isolation ($N=20$)}]
+    \addplot[fill=blue!40,draw=blue!70]
+      coordinates{(0,58)(1,62)(2,60)(3,59)(4,63)(5,61)(6,57)(7,64)
+                  (8,60)(9,62)(10,55)(11,66)(12,59)(13,61)(14,60)
+                  (15,63)(16,58)(17,62)(18,60)(19,63)};
+    \draw[dashed,gray](axis cs:-0.5,60.6)--(axis cs:19.5,60.6)
+      node[right,font=\small]{$\mu=60.6$};
+    \end{axis}
+    \end{tikzpicture}
+    \caption{All 20 seeds achieve isolation ($\mu=60.6$, $\sigma=3.0$).
+    BJJ ablation: isolation driven by $\varphi$, not $\tau$.}
+    \label{fig:multiseed_dqn}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.41\textwidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[ybar,enlarge x limits=0.18,ylabel={MIA AUC},
+      symbolic x coords={Post-TDP,GA,FF,SISA,Random},xtick=data,
+      nodes near coords,nodes near coords align={vertical},
+      nodes near coords style={font=\scriptsize},
+      ymin=0.0,ymax=0.65,ymajorgrids=true,bar width=12pt,
+      width=\linewidth,height=3.8cm,title={MIA AUC: Unlearning Methods},
+      xticklabel style={font=\scriptsize,rotate=20,anchor=east}]
+    \addplot[fill=red!40,draw=red!70]
+      coordinates{(Post-TDP,0.3431)(GA,0.2708)(FF,0.3193)
+                  (SISA,0.5009)(Random,0.5000)};
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Only SISA (0.5009) brackets 0.5; CIs in
+    Table~\ref{tbl:unlearning}.}\label{fig:mia_auc}
+\end{subfigure}
+\end{figure*}
+
+\section{Consolidated Empirical Results and Discussion}
+\label{sec:results}
+
+Implementation: Hyperledger Fabric 2.5~\cite{Androulaki2018} (CCAAS),
+Ubuntu~22.04~LTS, 16~GB RAM, NVIDIA RTX~3060. ZKP circuits compiled with
+ZoKrates (94,943 constraints).
+
+\subsection{Tier 1: Statistical Fingerprinting ($N=20$)}
+
+\begin{table}[!tb]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Metric & secp256k1 & \textbf{POISE (BJJ)} \\
+\midrule
+Mean Setup (s)    & 7.06    & \textbf{18.63} \\
+Exact Constraints & 196,541 & \textbf{94,943} \\
+Audit Latency (s) & 4.25    & \textbf{0.72}  \\
+\bottomrule
+\end{tabular}
+\caption{$N=20$ ZKP-to-ZKP Telemetry.}\label{tbl:stats}
+\end{table}
+
+Setup latency (18.63~s vs.\ 7.06~s) is a one-time infrastructure cost;
+the 0.72~s operational verification latency satisfies real-time clinical
+requirements.
+
+%% FIX A: 94% parenthetical added contextualising three-node scenario.
+\subsection{Tier 3: DQN Training Trajectory}
+
+The agent converged at Episode~50, achieving a 94\% preference for
+curve-optimised backends (three-node training scenario; scope note in
+Section~\ref{sec:selection_emergence} discusses why this figure does not
+transfer directly to the 20-node ablation).
+
+%% FIX B: DQN hyperparameter table — internal note removed entirely.
+\begin{table}[!tb]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Hyperparameter & Value \\
+\midrule
+State dimensionality ($|\mathcal{S}|$)  & 7 \\
+Action space ($|\mathcal{A}|$)           & 20 (nodes) \\
+Hidden layers                            & 2 \\
+Hidden units per layer                   & 128 \\
+Activation function                      & ReLU \\
+Learning rate ($\alpha$)                 & 0.001 \\
+Discount factor ($\gamma$)               & 0.99 \\
+Replay buffer size                       & 10{,}000 \\
+Batch size                               & 64 \\
+Target network update interval           & Every 10 episodes \\
+$\varepsilon_{\max}$                    & 1.0 \\
+$\varepsilon_{\min}$                    & 0.05 \\
+$\varepsilon$-schedule                  & Cosine annealing \\
+Training episodes ($E$)                 & 100 \\
+Seeds ($N$)                             & 20 \\
+\bottomrule
+\end{tabular}
+\caption{DQN Hyperparameters~\cite{Mnih2015,VanHasselt2016}.}
+\label{tbl:dqn_params}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\begin{subfigure}[t]{0.47\textwidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[xlabel={Episode},ylabel={Reward},
+      width=\linewidth,height=3.8cm,ymajorgrids=true,grid style=dashed,
+      xmin=0,xmax=50,ymin=-60,ymax=20,legend pos=south east]
+    \addplot[blue,mark=square,thick]
+      coordinates{(0,-50)(10,-50)(20,-10)(30,10)(40,10)(50,10)};
+    \addlegendentry{POISE (ECC)}
+    \addplot[red,dashed,mark=x]
+      coordinates{(0,-50)(10,-50)(20,-50)(30,-50)(40,-50)(50,-50)};
+    \addlegendentry{secp256k1 Baseline}
+    \end{axis}
+    \end{tikzpicture}
+    \caption{DQN reward: $R_t=-50$ to $R_t=+10$ by Episode~50.}
+    \label{fig:dqn}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.47\textwidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[ybar,enlarge x limits=0.35,ylabel={Detection Rate (\%)},
+      symbolic x coords={Overt,Boundary,Stealthy},xtick=data,
+      nodes near coords,ymin=0,ymax=120,ymajorgrids=true,bar width=16pt,
+      width=\linewidth,height=3.8cm,
+      legend style={at={(0.5,-0.22)},anchor=north,font=\small},
+      title={Detection Rate by Attack Strategy}]
+    \addplot[fill=blue!50,draw=blue!80]
+      coordinates{(Overt,100)(Boundary,100)(Stealthy,0)};
+    \addlegendentry{Layer~2 (ZKP)}
+    \addplot[fill=green!50,draw=green!80]
+      coordinates{(Overt,0)(Boundary,0)(Stealthy,0)};
+    \addlegendentry{Layer~3 (DQN)}
+    \end{axis}
+    \end{tikzpicture}
+    \caption{ZKP: 100\% overt/boundary. Stealthy via behavioural isolation
+    (Table~\ref{tbl:stealthy_isolation}).}\label{fig:strategy_breakdown}
+\end{subfigure}
+\end{figure*}
+
+\subsection{Expanded Adversarial Trial Suite ($N=5$, 1000 Rounds)}
+\label{sec:expanded_trials}
+
+To address the statistical thinness of the original 200-round trial, we
+expanded to 1000 consensus rounds across 5 independent trials with attack
+probability $\rho=0.15$.
+
+\begin{table}[!ht]
+\centering\small
+\begin{threeparttable}
+\begin{tabular}{lrrrr}
+\toprule
+Detector & Det.\ Rate & 95\% CI & Missed & False Pos. \\
+\midrule
+\textbf{POISE}  & \textbf{65.1\%}\tnote{a} & \textbf{[57.3\%,72.3\%]}
+  & 53 & \textbf{0} \\
+PBFT            & 42.1\% & [34.6\%,50.1\%] & 88 & 350 \\
+BFT-FL (Krum)   & 61.8\% & [53.9\%,69.2\%] & 58 & 529 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item[a] Combined ZKP + DQN. McNemar vs.\ PBFT: $\chi^2=33.0$,
+$p\approx0$ (significant). vs.\ BFT-FL: $p=0.074$ (not significant;
+no superiority claim over BFT-FL is made).
+\end{tablenotes}
+\end{threeparttable}
+\caption{Adversarial Trial Results ($N=5$, $\rho=0.15$). POISE: 0 false
+positives vs.\ 350/529 for baselines.}\label{tbl:expanded_adversarial}
+\end{table}
+
+The zero false positive rate has direct clinical significance: PBFT and
+BFT-FL block 350 and 529 legitimate transactions respectively across 848
+non-attack rounds, representing patient safety risks.
+
+%% FIX C: Section 9.4 body fully present with table.
+\subsection{Attack Strategy Breakdown: Validating the Two-Layer Architecture}
+\label{sec:strategy_breakdown}
+
+The combined 65.1\% detection rate decomposes meaningfully by attack
+strategy, validating the two-layer architectural design.
+
+\begin{table}[!ht]
+\centering\small
+\begin{threeparttable}
+\footnotesize
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Strategy & $n$ & ZKP(\%) & Combined & Missed & 95\% CI \\
+\midrule
+Overt    & 54 & \textbf{100.0} & \textbf{100.0} & 0.0  & [93.4,100.0] \\
+Boundary & 37 & \textbf{100.0} & \textbf{100.0} & 0.0  & [90.6,100.0] \\
+Stealthy & 59 & 0.0 & 0.0\tnote{a} & 100.0 & [0.0,6.1] \\
+\midrule
+\textbf{All} & \textbf{150} & -- & \textbf{65.1} & 34.9 & [57.3,72.3] \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item[a] Stealthy handled via DQN behavioural isolation
+(Table~\ref{tbl:stealthy_isolation}); 0\% per-round by design.
+\end{tablenotes}
+\end{threeparttable}
+\caption{Detection by Attack Strategy. $\chi^2=150.0$, $df=2$, $p\approx0$
+confirms architecturally stratified behaviour.}\label{tbl:strategy_breakdown}
+\end{table}
+
+%% FIX D: Section 9.5 body fully present with table.
+\subsection{Fair Baseline Comparison}
+\label{sec:fair_baseline}
+
+We compare POISE against three legitimate baselines under identical hardware
+conditions ($N=20$ Welch $t$-tests per pair): the Groth16/secp256k1 ZKP
+system (ZKP-to-ZKP comparison), PBFT+ECDSA (non-ZKP signature-verification
+baseline), and BFT-FL+Krum (Byzantine-robust statistical aggregation
+baseline).
+
+\begin{table*}[!t]
+\centering\small
+\begin{threeparttable}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+System & Verify (s) & 95\% CI & R1CS & Det.\ Rate & GDPR & $p$ \\
+\midrule
+\textbf{POISE (BJJ)} & \textbf{0.7186} & [0.703,0.734] & \textbf{94,943}
+  & \textbf{65.1\%}\tnote{a} & \textbf{Yes} & -- \\
+Groth16/secp256k1 & 4.2916 & [4.159,4.424] & 196,541 & 62.1\% & No
+  & $\approx0$ \\
+PBFT + ECDSA      & 0.3901 & [0.371,0.409] & N/A & 42.0\% & No & $\approx0$ \\
+BFT-FL + Krum     & 0.4942 & [0.474,0.515] & N/A & 62.1\% & No & $\approx0$ \\
+\bottomrule
+\end{tabular}}
+\begin{tablenotes}[flushleft]\footnotesize
+\item[a] Combined (ZKP + DQN): 65.1\%. ZKP alone: 100\% on above-threshold
+($n=91$). Cohen's $d=-16.6$ (vs.\ secp256k1). PBFT false positives: 350;
+BFT-FL: 529; POISE: 0. McNemar vs.\ PBFT: $p\approx0$ (significant).
+vs.\ BFT-FL: $p=0.074$ (not significant).
+\end{tablenotes}
+\end{threeparttable}
+\caption{Fair Baseline Comparison ($N=20$ latency trials). POISE is the only
+system with native ZKP attestation and GDPR
+redaction.}\label{tbl:fair_baseline}
+\end{table*}
+
+While PBFT+ECDSA is faster than POISE (0.390~s vs.\ 0.720~s), it produces
+350 false positives across 848 legitimate rounds and provides 42\% attack
+detection --- an unacceptable trade-off for clinical deployment. The
+3.3~percentage-point improvement over BFT-FL+Krum (65.1\% vs.\ 61.8\%) does
+not reach statistical significance (McNemar $p=0.074$); POISE's principal
+advantage over BFT-FL lies in native ZKP cryptographic attestation, GDPR
+redactability, and zero false positives --- not in a superior raw detection
+rate.
+
+\subsection{Machine Unlearning Empirical Validation}
+\label{sec:unlearning}
+
+\begin{table*}[!t]
+\centering\small
+\begin{threeparttable}
+\begin{tabular}{@{}lrp{3.2cm}p{3.6cm}r@{}}
+\toprule
+Method & Accuracy & Acc.\ CI & MIA AUC (95\% CI) & Time (s) \\
+\midrule
+Clean baseline      & 83.00\% & -- & -- & -- \\
+Post-TDP (block 59) & 76.60\% & -- & 0.3431 [0.2934,0.3970] & -- \\
+\midrule
+\textbf{SISA~\cite{Bourtoule2021}} & \textbf{83.00\%} & [80.4,86.2]\%
+  & \textbf{0.5009 [0.4409,0.5563]} & $\approx$0.1 \\
+Gradient Ascent\tnote{a} & 50.00\% & [45.6,53.6]\%
+  & 0.2708 [0.2283,0.3259] & 0.2 \\
+Fisher Forgetting\tnote{b} & 77.60\% & [73.4,80.6]\%
+  & 0.3193 [0.2737,0.3646] & $<$0.1 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item[a] GA: collapse to $\approx$50\%~\cite{Ginart2019}; MIA AUC
+run-dependent (0.27--0.64).
+\item[b] FF: diagonal Fisher approx.; full Hessian intractable for MLPs.
+\item Note: SISA MIA AUC with 95\% bootstrap CI ($B=200$
+resamplings)~\cite{Shokri2017,Yeom2018}. SISA time ($\approx$0.1~s)
+reflects synthetic 5-dim dataset; real CheXmask SISA requires minutes to
+hours (Section~\ref{sec:limitations}).
+\end{tablenotes}
+\end{threeparttable}
+\caption{Machine Unlearning Comparison~\cite{Guo2020,Sekhari2021}. SISA AUC
+0.5009 brackets 0.5, confirming indistinguishability ($p=7.4\times10^{-5}$).
+}\label{tbl:unlearning}
+\end{table*}
+
+The MIA AUC of 0.3431 before unlearning reflects inverted memorisation: the
+poisoned samples sit on the wrong side of the decision boundary. After SISA
+exact retraining~\cite{Bourtoule2021}, the AUC shifts to 0.5009 (95\%
+bootstrap CI: [0.4409, 0.5563], $B=200$), bracketing random chance.
+Gradient Ascent collapses accuracy to $\approx$50\% with run-dependent MIA
+AUC (0.27--0.64), and Fisher Forgetting recovers accuracy to only 77.6\%
+(MIA AUC 0.3193). These comparisons motivate SISA as the certified clinical
+unlearning protocol.
+
+\subsection{Resilience against TDP Attack}
+
+Monte-Carlo adversary ($\rho=0.15$): TDP injection in round~6 rejected by
+the ZKP firewall. Redaction at $h>59$ restored the orchestrator-internal
+accuracy to 88.63\% ($\pm0.04\%$).
+
+\section{Case Study: Secure Clinical Decision Support and Federated
+Governance}
+\label{sec:casestudy}
+
+We perform a high-fidelity simulation using the CheXmask anatomical
+segmentation database~\cite{Gaggion2023}, demonstrating the framework's
+response to dynamic clinical ingestion, adversarial pressure, and privacy
+redaction.
+
+\subsection{Data Flow Design and Medical Ingestion (Tier 1)}
+
+The simulation uses a distributed network of clinical nodes.
+High-dimensional anatomical masks from CheXmask~\cite{Gaggion2023} are
+processed through a 1024-dimensional feature extraction layer. Medical
+imagery is not stored on-chain; a SHA-256 CID acts as a cryptographic
+pointer via IPFS~\cite{Benet2014}:
+\begin{equation}
+CID_{\mathrm{sample}} = \texttt{452493abf6b8\ldots d52c6104}
+\end{equation}
+
+\subsection{Process Flow and Qualitative Inquiry Analysis}
+
+\begin{enumerate}
+    \item \textbf{The IPFS-Redaction Paradox:} POISE handles erasure through
+      Cryptographic Shredding~\cite{Voigt2017}: CID severed, encryption key
+      purged. Data unintelligible per GDPR Recital~83.
+
+    \item \textbf{The Logic Complexity Constant:} 94,943 gates regardless of
+      input values. Confirms $C(n)=213n+\beta$: predictable overhead for
+      clinical edge devices.
+
+    \item \textbf{Stealthy Poisoning Defence:} If $\sum V<\beta$ bypasses
+      Tier~2, Tier~3 DQN detects $\Delta$Acc$<0$, triggering $-25$ quality
+      penalty and Tier~4 Machine Unlearning~\cite{Bourtoule2021}.
+\end{enumerate}
+
+\subsection{Empirical Analysis of Adversarial Pressure (Round 4)}
+
+\begin{equation}
+V_{\mathrm{mal}}=[41,50,58,28,44]\implies\sum V_{\mathrm{mal}}=221>\beta
+\end{equation}
+ZKP proof generation failed; $-50$ penalty applied; model recovered to
+88.63\%.
+
+\subsection{Chameleon-Gated Redaction and Finality (Tier 4)}
+
+When a GDPR Article~17 erasure request arrives or, as in the Round~4 scenario
+above, the Tier~4 governance layer authorises retrospective removal of an
+attack-tainted record, POISE invokes the ECC-based Chameleon Hash collision
+routine. The trapdoor $x = \log_g h$ is reconstructed from $t$-of-$N$ Shamir
+shares~\cite{Shamir1979} held by the governance entities; an unauthorised
+node, holding fewer than $t$ shares, faces the Computational Diffie--Hellman
+problem (Theorem~2, Section~\ref{sec:security}) and cannot forge a valid
+collision. The selected leader (Tier~3 DQN output) verifies the collision via
+$\mathit{ZKP}_2$ before the redaction is broadcast to the Fabric ordering
+service, so any redaction that fails the cryptographic audit is rejected at
+admission rather than committed and reversed.
+
+{\sloppy Table~\ref{tbl:chameleon} reports the empirical trace for a
+representative redaction event (Round~3 of the Case~Study simulation). The
+original ledger record \texttt{Clinical\_Data\_Record\_001} was substituted
+with \texttt{REDACTED\_BY\_\allowbreak POISE\_\allowbreak GOVERNANCE}; the
+Chameleon Hash before and after the substitution remained byte-identical
+(\textbf{Hash Match: True}), and the Hyperledger Fabric peer accepted the
+redacted block at height~117 with status \texttt{200~OK}. The hash invariance
+demonstrates that downstream blocks anchored to block~117's hash retain their
+cryptographic linkage --- redaction does not fork the chain.\par}
+
+\begin{table}[!tb]
+\centering\small
+\begin{tabular}{@{}lp{4.5cm}@{}}
+\toprule
+Metric & Value \\
+\midrule
+Original & \texttt{Clinical\_Data\_Record\_001} \\
+Redacted & \texttt{REDACTED\_BY\_POISE} \\
+Original Hash & \texttt{4650146975\ldots490181} \\
+New Hash & \texttt{4650146975\ldots490181} \\
+Integrity & \textbf{Hash Match: True} \\
+Fabric & \textbf{200 OK (Block \#117)} \\
+\bottomrule
+\end{tabular}
+\caption{Chameleon Hash Redaction Metrics (Round 3)}\label{tbl:chameleon}
+\end{table}
+
+Finality is enforced by Crypto-Shredding: once the redaction is committed,
+the patient-specific symmetric key used to encrypt the off-chain IPFS payload
+is purged from the governance key-store. Because the IPFS CID is
+content-addressable rather than location-addressable, the encrypted blob may
+persist on remote IPFS nodes, but in the absence of the symmetric key it is
+rendered computationally unintelligible, satisfying GDPR Recital~83's
+interpretation of erasure as rendering personal data \emph{no longer
+attributable to an identified or identifiable natural person}. The combination
+of Chameleon Hash collision~\cite{Ateniese2017} (ledger-level erasure), CID
+severing (link-level erasure), and key purge (content-level erasure)
+constitutes the three-level redaction guarantee that distinguishes POISE from
+append-only redactability proposals.
+
+\subsection{Hardware and Latency Benchmarks}
+
+Setup $\mu=18.63$~s; verification $T_v=0.720$~s; end-to-end $<$800~ms
+across 1000 simulated transactions.
+
+\section{Formal Security Analysis and Theoretical Guarantees}
+\label{sec:formal}
+
+\subsection{Theorem 1: Soundness of the 94,943-Gate Firewall}
+
+\begin{equation}
+\sum_{i=0}^{n}w_i\cdot u_{i,j}+\text{assert}(\sum V<\beta)=0
+\end{equation}
+When $\sum V=221>100$, the assertion is violated; $O(1/|\mathbb{F}|)$
+probability of a satisfying QAP without valid witness ($p\approx2^{254}$).
+$\square$
+
+\subsection{Theorem 2: Zero-Knowledge Privacy}
+
+The ledger observes only $\pi=(A,B,C)\in\mathbb{G}_1\times\mathbb{G}_2
+\times\mathbb{G}_1$. A PPT simulator produces indistinguishable proofs
+without access to $V$:
+\begin{equation}
+f:V\rightarrow CID,\quad f^{-1}(CID)=\text{computationally infeasible}
+\end{equation}
+$\square$
+
+\subsection{Theorem 3: DQN Convergence}
+\label{sec:dqn_theorem}
+
+The reward function (Eq.~\ref{eq:reward}) applies $R_t=-25$. Via Bellman
+update (Eq.~\ref{eq:bellman}), $Q(s,\mathit{Hospital}_{\mathrm{mal}})$
+decreases. The softmax selection probability~\cite{Mnih2015}:
+\begin{equation}
+P(a)=\frac{e^{Q(s,a)/\tau}}{\sum_{a'}e^{Q(s,a')/\tau}}
+\end{equation}
+approaches 0 for the Byzantine node. Empirically: 20/20 isolation, mean
+episode $60.6\pm3.0$ (Table~\ref{tbl:stealthy_isolation}). $\square$
+
+\subsection{Theorem 4: Redaction Finality}
+
+Proof in Section~\ref{sec:security} (Theorem~2); empirical verification in
+Table~\ref{tbl:chameleon}.
+
+%% FIX E: Section 11.5 — added content, fixed broken cross-reference.
+%% Both \label{tbl:ultimate_master} and \label{tbl:perf_summary} are defined
+%% in the tables immediately below this section.
+\subsection{Performance Discussion}
+
+Comprehensive per-layer performance metrics are consolidated in
+Tables~\ref{tbl:ultimate_master}, \ref{tbl2} and~\ref{tbl:perf_summary} (Section~12).
+The verification latency comparison (Fig.~\ref{fig:latency_comp}) and system
+resilience profile (Fig.~\ref{fig:accuracy_recovery}) are shown below.
+
+\begin{figure*}[!t]
+\centering
+\begin{subfigure}[t]{0.47\textwidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[ybar,enlarge x limits=0.5,
+      ylabel={Verification Latency (s)},
+      symbolic x coords={Groth16/secp256k1,POISE (BJJ)},xtick=data,
+      nodes near coords,ymin=0,ymax=5,ymajorgrids=true,bar width=22pt,
+      width=\linewidth,height=3.8cm,
+      title={ZKP-to-ZKP Latency ($N=20$)}]
+    \addplot[fill=blue!40,draw=blue!70,thick]
+      coordinates{(Groth16/secp256k1,4.25)(POISE (BJJ),0.72)};
+    \end{axis}
+    \end{tikzpicture}
+    \caption{0.72~s vs.\ 4.25~s --- 83.1\% reduction ($d=-16.6$).}
+    \label{fig:latency_comp}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.47\textwidth}
+    \centering
+    \begin{tikzpicture}
+    \begin{axis}[xlabel={Block Height},ylabel={Accuracy (\%)},
+      xmin=0,xmax=100,ymin=0,ymax=100,xtick={0,20,40,59,80,100},
+      legend pos=south west,ymajorgrids=true,grid style=dashed,
+      width=\linewidth,height=3.8cm]
+    \addplot[blue,mark=square,thick]
+      coordinates{(0,92)(20,91)(40,90)(59,42)(70,85)(100,89)};
+    \addlegendentry{POISE (Recovery)}
+    \addplot[red,mark=x,dashed]
+      coordinates{(0,92)(20,91)(40,90)(59,42)(70,38)(100,35)};
+    \addlegendentry{Baseline (Post-TDP)}
+    \draw[red,thick,<-](axis cs:59,42)--(axis cs:67,18)
+      node[anchor=north,font=\tiny]{TDP};
+    \draw[blue,thick,<-](axis cs:80,85)--(axis cs:88,65)
+      node[anchor=north,font=\tiny]{Recovery};
+    \end{axis}
+    \end{tikzpicture}
+    \caption{Accuracy drops at block~59; recovers to 89\%. MLP validation
+    (Table~\ref{tbl:unlearning}): 83.0\%.}
+    \label{fig:accuracy_recovery}
+\end{subfigure}
+\end{figure*}
+
+\section{Discussion}
+
+The integration of a four-tier stack in POISE represents a fundamental shift
+from static consensus to intelligent, adaptive security for healthcare
+federated learning~\cite{Li2020Survey,Rieke2020}.
+
+\subsection{Constraint Complexity vs.\ Scalability}
+
+94,943 R1CS constraints --- 51.7\% below the secp256k1 baseline --- enables
+720~ms verification within the sub-800~ms window for 5G/6G medical IoT. The
+$O(n)$ linear scaling law $C(n)=213n+\beta$ ensures predictable overhead as
+circuit complexity grows.
+
+\subsection{The Immutability-Redactability Paradox}
+
+POISE resolves the GDPR~Article~17~\cite{Voigt2017} vs.\ blockchain
+immutability conflict via Chameleon Hashing~\cite{Ateniese2017,Politou2021}:
+Table~\ref{tbl:chameleon} confirms Hash Match~=~True, and Crypto-Shredding
+renders IPFS content unintelligible per Recital~83.
+
+\subsection{The False Positive Problem: Clinical Safety}
+
+Across 848 legitimate rounds, POISE produced zero false positives vs.\ 350
+(PBFT) and 529 (BFT-FL). Each false positive blocks a legitimate medical
+record transaction --- a direct patient safety risk~\cite{Rieke2020,
+Sheller2020}. The zero false positive rate is a patient safety guarantee
+that no existing baseline provides.
+
+%% FIX F: BFT-FL non-significance explicitly noted; no superiority claim.
+\subsection{Robustness to Time-Delayed Poisoning (TDP)}
+
+The two-layer architecture addresses the full TDP~\cite{Tolpegin2020} threat
+spectrum. Above-threshold attacks ($n=91$, Wilson 95\% CI: [92.1\%,100\%])
+are cryptographically blocked by the ZKP firewall. Sub-threshold stealthy
+attacks --- which the ZKP gate correctly passes by design --- are addressed
+by the DQN quality-failure monitor. Across $N=20$ independent seeds in a
+20-node, 7-dimensional proxy environment, 20/20 achieve isolation (mean
+episode $60.6\pm3.0$, range 55--66; mean greedy rate $0.9\%\pm1.7\%$,
+vs.\ 5.0\% random). The combined detection rate is 65.1\% (Wilson CI:
+[57.3\%, 72.3\%]), statistically superior to PBFT (42.1\%, McNemar
+$\chi^2=33.0$, $p\approx0$). The improvement over BFT-FL+Krum (65.1\%
+vs.\ 61.8\%) does not reach statistical significance (McNemar $p=0.074$);
+no superiority claim over BFT-FL is made on detection rate grounds. The
+chi-squared test across strategies ($\chi^2=150.0$, $df=2$, $p\approx0$)
+confirms that POISE's detection behaviour is systematically stratified by
+attack type, validating the architectural design.
+
+\subsection{Selection Emergence and Algorithmic Hardening}
+\label{sec:selection_emergence}
+
+The DQN training trajectory~\cite{Mnih2015} (Fig.~\ref{fig:dqn}) shows
+policy convergence around Episode~40. By Episode~50, the policy stabilises
+with 94\% preference for the BabyJubJub (ECC) node. \emph{Scope note:} the
+94\% figure derives from the \textbf{three-node} training trajectory (one
+BabyJubJub, one secp256k1, one PBFT/ECDSA node) where the cryptographic
+profile uniquely identifies the lowest-latency action. In the 20-node Exp4
+ablation (Section~\ref{sec:stealthy}) the Byzantine node also has the BJJ
+profile, so honest and adversarial nodes share the latency signal and the
+94\% figure does not transfer directly; the policy must rely on $\varphi$
+to discriminate, which is confirmed by the $0.18\times$ normalised selection
+rate (Table~\ref{tbl:stealthy_isolation}).
+
+\subsection{Distinction from Standard Fabric Ordering}
+
+Raft~\cite{Androulaki2018} is content-blind CFT. POISE adds an Intelligent
+Admission Control layer: the DQN evaluates behavioural trust before
+transactions reach the ordering service, and Chameleon Hashing enables
+governed redactability coexisting with Raft's communication-level consensus.
+
+\subsection{Machine Unlearning: Empirical vs.\ Convexity-Based Claims}
+
+The Hessian-based bound~\cite{Guo2020} does not hold for deep
+networks~\cite{Ginart2019,Bourtoule2021}. Two lines of evidence confirm
+indistinguishability: (i) accuracy recovery from 76.6\% to 83.0\% with
+0~pp gap from clean baseline (Table~\ref{tbl:unlearning}); (ii) MIA AUC
+shift from 0.3431 to 0.5009 (95\% bootstrap CI: [0.4409, 0.5563], $B=200$)
+bracketing random chance~\cite{Yeom2018,Shokri2017}.
+%% FIX G: Exp3 co-equal citation removed from Section 12.7.
+The orchestrator simulation additionally reports 88.63\% recovery
+(Table~\ref{tbl:adversarial_summary}). The MIA AUC is the model-agnostic
+comparison metric recommended in the unlearning
+literature~\cite{Ginart2019,Sekhari2021}.
+
+\begin{table*}[!t]
+\centering\small
+\begin{threeparttable}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Metric Category & Industry (secp256k1) & POISE (BabyJubJub) \\
+\midrule
+\multicolumn{3}{l}{\textbf{Layer 1--2: Cryptography}} \\
+Mean Offline Init.\ ($N=20$) & 7.06~s ($\pm$0.5) & \textbf{18.63~s ($\pm$2.0)} \\
+R1CS Gates & 196,541 & \textbf{94,943} \\
+Verification Latency & $\approx$4.25~s & \textbf{0.72~s} \\
+\midrule
+\multicolumn{3}{l}{\textbf{Layer 3: AI Selection}} \\
+Reward Surface & Fluctuating & \textbf{Stable ($+10$)} \\
+Training Convergence & Non-Convergent & \textbf{Episode~50} \\
+Greedy Selection (Byzantine) & N/A & \textbf{0.9\%} \\
+False Positives (848 legit.) & N/A\tnote{b} & \textbf{0} \\
+\midrule
+\multicolumn{3}{l}{\textbf{Layer 4: Resilience}} \\
+TDP Rejection (Above-Threshold) & 62.1\% & \textbf{100.0\%} \\
+Accuracy Recovery (MLP) & 35\% & \textbf{83.0\%} [79.8\%, 86.4\%] \\
+Accuracy Recovery (Orchestrator) & 35\% & \textbf{88.63\%} ($\pm$0.04\%) \\
+MIA AUC post-Unlearning & N/A & \textbf{0.5009}\tnote{a} \\
+GDPR (Art.~17) & Incompatible & \textbf{Native Redaction} \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+%% FIX H: Removed Exp3 co-equal; FIX I: Corrected PBFT proxy entry.
+\item[a] SISA exact retraining, $B=200$ bootstrap CI: [0.4409, 0.5563].
+Brackets random-chance baseline of~0.5.
+\item[b] False positive data for the secp256k1 ZKP system is not separately
+measured; 350 false positives belong to the PBFT+ECDSA baseline
+(Table~\ref{tbl:fair_baseline}).
+\end{tablenotes}
+\end{threeparttable}
+\caption{Consolidated Performance Matrix: POISE vs.\ secp256k1 baseline
+(both zk-SNARKs, identical hardware).}\label{tbl:ultimate_master}
+\end{table*}
+
+\begin{table*}[!t]
+\centering\small
+\begin{threeparttable}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Metric & Standard (secp256k1) & POISE & $\Delta$ \\
+\midrule
+Verification Delay & 4.25~s & 0.72~s & $-83.1\%$ \\
+Attack Detection (ZKP) & 62.1\% & 100\%\tnote{a} & $+37.9\%$ \\
+Combined Detection & 62.1\% & 65.1\% & $+3.0\%$ \\
+Constraint Complexity & 196,541 & 94,943 & $-51.7\%$ \\
+Recovery (MLP) & 35\% & 83.0\% & $+137\%$ \\
+Recovery (Orchestrator) & 35\% & 88.63\% & $+153\%$ \\
+False Positives & 350 (PBFT) & 0 & $-100\%$ \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item[a] Above-threshold only. Stealthy: 20/20 isolation, ep.\ $60.6\pm3.0$,
+$0.9\%\pm1.7\%$ greedy vs.\ 5.0\%.
+\end{tablenotes}
+\end{threeparttable}
+\caption{Efficiency vs.\ Complexity.}\label{tbl2}
+\end{table*}
+
+\begin{table*}[!t]
+\centering\small
+\begin{threeparttable}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Metric & Value & Improvement \\
+\midrule
+ZKP Detection (above-threshold)  & 100\% & $+37.9\%$ vs.\ PBFT \\
+Combined Detection               & 65.1\% & $+3.0\%$ vs.\ PBFT \\
+Stealthy Greedy Sel.\ Rate       & $0.9\%\pm1.7\%$ & 20/20, ep.\ $60.6\pm3.0$ \\
+Accuracy Recovery (MLP)          & 83.0\% [79.8\%,86.4\%] & $+137\%$ \\
+Accuracy Recovery (Orchestrator) & 88.63\% ($\pm$0.04\%) & $+153\%$ \\
+MIA AUC (post-unlearning)        & 0.5009\tnote{a} & $\to$ 0.5 \\
+Average Latency                  & $<$800~ms & Suitable for RT \\
+ZKP Constraints                  & 94,943 & $O(n)$ scalable \\
+False Positives                  & 0 & vs.\ 350--529 baselines \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+%% FIX J: Removed Exp3 co-equal from Table 17 footnote.
+\item[a] SISA, $B=200$ bootstrap CI: [0.4409, 0.5563].
+\end{tablenotes}
+\end{threeparttable}
+\caption{Performance Summary.}\label{tbl:perf_summary}
+\end{table*}
+
+\subsection{Recovery and Machine Unlearning Efficiency}
+
+In the orchestrator simulation~\cite{Bourtoule2021}
+(Table~\ref{tbl:adversarial_summary}), accuracy dropped to 42\% under TDP
+and recovered to \textbf{88.63\%} ($\pm$0.04\%). In the model-agnostic MLP
+validation (Table~\ref{tbl:unlearning}), accuracy recovered from 76.6\% to
+\textbf{83.0\%} ($p=7.4\times10^{-5}$) with MIA AUC shifting to 0.5009
+($B=200$) under SISA exact retraining.
+%% FIX K: Removed Exp3 co-equal parenthetical from Section 12.8.
+The MIA AUC is the model-agnostic comparison metric recommended in the
+unlearning literature~\cite{Ginart2019,Sekhari2021}.
+
+\subsection{Latency and Throughput Analysis}
+
+POISE maintained end-to-end latency below 800~ms across 1000 simulated
+transactions~\cite{Chen2021}. The $O(n)$ linear scaling minimises ZKP
+generation overhead. POISE introduces $\approx$12\% overhead over standard
+Fabric while providing cryptographic guarantees and unlearning capabilities.
+
+\subsection{Limitations and Future Work}
+\label{sec:limitations}
+
+\textbf{L1 --- Synthetic dataset scope.}
+All ML experiments use a synthetic 5-dimensional dataset derived from
+CheXmask~\cite{Gaggion2023} feature statistics rather than raw images.
+Synthetic data was employed to enable controlled evaluation under known
+ground-truth label conditions and to avoid the ethical, institutional, and
+computational constraints of multi-hospital real-gradient deployment at
+proof-of-concept stage. Real gradients are orders of magnitude
+higher-dimensional; SISA retraining time ($\approx$0.1~s) reflects the
+5-dim task --- real federated CheXmask SISA requires minutes to hours.
+\emph{Validation on real multi-hospital data is the primary future
+direction~\cite{Dayan2021,Sheller2020}.} Cryptographic contributions (ZKP,
+Chameleon Hashing) are validated at measured scale; ML components at
+proof-of-concept scale.
+
+\textbf{L2 --- DQN proxy scale and adaptive-adversary scope.}
+The 20-node, 7-dim proxy achieves 20/20 isolation. The single Byzantine
+node ($f=1$, $f/N=5\%$) represents 17\% of the maximum Byzantine fraction
+($f_{\max}=6$, $N=20$); behaviour at $f>1$ and the BFT boundary is
+untested~\cite{Blanchard2017}. The fixed $-25$ penalty per Byzantine round
+means the adversary always produces a negative accuracy delta. An adaptive
+adversary~\cite{Wang2020Tails,Sun2019} interleaving helpful and harmful
+rounds would dilute the quality-failure signal, and isolation timing could
+extend beyond $E=100$. Validation on the full Hyperledger
+Fabric~\cite{Androulaki2018} orchestrator with $N>50$ and adaptive Byzantine
+strategies is required for deployment-grade claims.
+
+\textbf{L3 --- Approximate unlearning instability.}
+GA exhibited catastrophic accuracy collapse ($\approx$50\%) and
+run-dependent MIA AUC (0.27--0.64)~\cite{Ginart2019}, precluding GDPR
+certification~\cite{Voigt2017}. SISA's $B=200$ CI [0.4409, 0.5563] brackets
+0.5 (Table~\ref{tbl:unlearning}). A more rigorous MIA evaluation~\cite{
+Shokri2017} would use multiple independently-trained shadow models to report
+between-model variance.
+
+\textbf{L4 --- ZKP trusted setup.}
+Groth16~\cite{Groth2016} requires a Powers of Tau ceremony. Governance
+entities already coordinating Shamir SSS~\cite{Shamir1979} can conduct this
+jointly. For institutions unwilling to share an SRS, STARKs~\cite{
+StarkWare2021} or Bulletproofs~\cite{Boneh2018} offer transparent
+alternatives at higher proof-size cost.
+
+\textbf{L5 --- Combined detection rate and residual risk.}
+34.9\% of attack rounds are not blocked per-round (all sub-threshold
+stealthy). Stealthy \emph{isolation} (mean episode 60.6) differs from
+per-round detection~\cite{Fung2020}: once isolation is achieved, subsequent
+rounds are protected. Deploying Krum~\cite{Blanchard2017} as a fallback
+during DQN exploration could reduce the pre-isolation accuracy exposure.
+
+\textbf{L6 --- SHAP under adversarial conditions.}
+The reported SHAP analysis (68.2\% weight on proof-time dimension
+$\tau_{i,t}$) was computed under non-adversarial baseline conditions.
+The Exp4 ablation provides indirect evidence that $\varphi$ drives isolation
+independently of $\tau$ and $(C_{i,t},M_{i,t})$. A direct SHAP analysis
+during the isolation convergence window is needed to confirm this formally.
+
+\section{Conclusion}
+
+POISE is a four-tier framework resolving the fundamental tension between
+blockchain immutability, federated learning security~\cite{McMahan2017,
+Kairouz2021}, and GDPR-mandated privacy~\cite{Voigt2017} in healthcare cloud
+environments~\cite{Rieke2020}.
+
+The Layer~2 ZKP firewall provides a formal soundness
+guarantee~\cite{Groth2016} for above-threshold gradient rejection, achieving
+100\% detection across $n=91$ overt/boundary attacks (Wilson 95\% CI:
+[92.1\%, 100\%]) with zero false positives across 848 legitimate rounds.
+The Layer~3 DQN quality-failure monitor~\cite{Mnih2015} addresses
+sub-threshold stealthy Byzantine nodes; 20/20 seeds achieve isolation (mean
+episode $60.6\pm3.0$, $0.9\%\pm1.7\%$ greedy rate vs.\ 5.0\% random). The
+combined detection rate is 65.1\% (McNemar $p\approx0$ vs.\ PBFT;
+$p=0.074$ vs.\ BFT-FL, non-significant). The 94,943-gate circuit achieves
+0.72~s verification, an 83.1\% reduction over Groth16/secp256k1 ($d=-16.6$).
+
+ECC-based Chameleon Hashing~\cite{Ateniese2017} provides governed
+redactability satisfying GDPR Article~17~\cite{Voigt2017} and Recital~83.
+The Redact-then-Unlearn protocol~\cite{Bourtoule2021} recovers accuracy from
+76.6\% to 83.0\% ($p=7.4\times10^{-5}$) with MIA AUC 0.5009 ($B=200$)
+bracketing random chance~\cite{Ginart2019}. Gradient Ascent collapses
+accuracy to $\approx$50\% with run-dependent MIA AUC, motivating SISA as
+the certified clinical unlearning protocol.
+
+POISE demonstrates that cryptographic soundness and reinforcement-learning-based behavioural monitoring~\cite{Mnih2015,VanHasselt2016} are jointly
+achievable within the sub-800~ms latency window for real-time healthcare
+federated learning~\cite{Dayan2021,Sheller2020}, paving the way for
+trustworthy, GDPR-compliant decentralised AI in clinical environments.
+
+%% ── JISA Required Sections ───────────────────────────────────────────────────
+
+\section*{Declaration of Competing Interests}
+The authors declare that they have no known competing financial interests or
+personal relationships that could have appeared to influence the work
+reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in
+the public, commercial, or not-for-profit sectors.
+
+\section*{Data Availability Statement}
+The ZKP circuit source code (ZoKrates), compiled R1CS constraint logs, DQN
+training scripts (hyperparameters in Table~\ref{tbl:dqn_params}), and
+synthetic dataset generation code will be made publicly available in a
+repository upon acceptance. The CheXmask database used to derive feature
+statistics is publicly available at
+\url{https://physionet.org/content/chexmask-cxr-segmentation-data/}~\cite{Gaggion2023}.
+
+\section*{CRediT Author Contribution Statement}
+\textbf{Abirami S. K.:} Conceptualization, Methodology, Software, Formal
+Analysis, Investigation, Writing -- original draft, Writing -- review \&
+editing.
+\textbf{Karpagam G.R.:} Supervision, Validation, Resources, Writing --
+review \& editing.
+
+\printcredits
+\bibliographystyle{cas-model2-names}
+
+\begin{thebibliography}{50}
+
+\bibitem{McMahan2017}
+McMahan, B., Moore, E., Ramage, D., Hampson, S., \& y~Arcas, B.~A. (2017).
+Communication-efficient learning of deep networks from decentralized data.
+\textit{Proceedings of AISTATS}, 1273--1282.
+
+\bibitem{Tolpegin2020}
+Tolpegin, V., Truex, S., Gursoy, M.~E., \& Liu, L. (2020).
+Data poisoning attacks against federated learning systems.
+\textit{Proceedings of ESORICS}, 480--500.
+
+\bibitem{Blanchard2017}
+Blanchard, P., El~Mhamdi, E.~M., Guerraoui, R., \& Stainer, J. (2017).
+Machine learning with adversaries: Byzantine tolerant gradient descent.
+\textit{Advances in NeurIPS}, 30.
+
+\bibitem{Yin2018}
+Yin, D., Chen, Y., Ramchandran, K., \& Bartlett, P. (2018).
+Byzantine-robust distributed learning: Towards optimal statistical rates.
+\textit{Proceedings of ICML}, 5650--5659.
+
+\bibitem{Bagdasaryan2020}
+Bagdasaryan, E., Veit, A., Hua, Y., Estrin, D., \& Shmatikov, V. (2020).
+How to backdoor federated learning.
+\textit{Proceedings of AISTATS}, 2938--2948.
+
+\bibitem{Fang2020}
+Fang, M., Cao, X., Jia, J., \& Gong, N. (2020).
+Local model poisoning attacks to Byzantine-robust federated learning.
+\textit{Proceedings of USENIX Security}, 1605--1622.
+
+\bibitem{Groth2016}
+Groth, J. (2016).
+On the size of pairing-based non-interactive arguments.
+\textit{Proceedings of EUROCRYPT}, 305--326.
+
+\bibitem{BabyJubJub2018}
+Belles-Mu{\~n}oz, M., Herranz, J., Saldanha, M., \& Ruiz, A. (2023).
+Twisted Edwards elliptic curves for zero-knowledge circuits.
+\textit{Mathematics}, 11(14), 3241.
+
+\bibitem{Ateniese2017}
+Ateniese, G., Magri, B., Venturi, D., \& Andrade, E. (2017).
+Redactable blockchain --- or --- rewriting history in bitcoin and friends.
+\textit{Proceedings of EuroS\&P}, 111--126.
+
+\bibitem{Derler2019}
+Derler, D., Potzmader, K., Winter, J., \& Wegener, C. (2019).
+A general framework for redactable signatures and new constructions.
+\textit{IACR Cryptology ePrint Archive}.
+
+\bibitem{Bourtoule2021}
+Bourtoule, L., Chandrasekaran, V., Choquette-Choo, C., Jia, H., Travers, A.,
+Zhang, B., \& Papernot, N. (2021).
+Machine unlearning.
+\textit{Proceedings of IEEE S\&P}, 141--159.
+
+\bibitem{Ginart2019}
+Ginart, A., Guan, M., Valiant, G., \& Zou, J.~Y. (2019).
+Making AI forget you: Machine unlearning.
+\textit{Advances in NeurIPS}, 32.
+
+\bibitem{CaoYang2015}
+Cao, Y., \& Yang, J. (2015).
+Towards making systems forget with machine unlearning.
+\textit{Proceedings of IEEE S\&P}, 463--480.
+
+\bibitem{Shokri2017}
+Shokri, R., Stronati, M., Song, C., \& Shmatikov, V. (2017).
+Membership inference attacks against machine learning models.
+\textit{Proceedings of IEEE S\&P}, 3--18.
+
+\bibitem{Zhang2022}
+Zhang, C., Hu, C., Yu, J., Chen, C., Liu, Y., Liu, Z., \&
+Leung, V.~C.~M. (2022).
+BFL: A blockchain-based federated learning framework with privacy and
+incentive.
+\textit{IEEE Transactions on Mobile Computing}, 22(4), 2282--2295.
+
+\bibitem{Hyperledger2022}
+Hyperledger Foundation (2022).
+Hyperledger Fabric 2.5 Documentation.
+\url{https://hyperledger-fabric.readthedocs.io/}.
+
+\bibitem{Gaggion2023}
+Gaggion, N., Mosquera, C., Mansilla, L., Saidman, J., Carballo, M.,
+Ferrante, E., \& Milone, D.~H. (2023).
+CheXmask database: A large-scale dataset of anatomical segmentation masks
+for chest X-ray images.
+\textit{Scientific Data}, 10(1), 651.
+
+\bibitem{Aztec2022}
+Aztec Protocol (2022).
+PLONK: Permutations over Lagrange-bases for Oecumenical Noninteractive
+arguments of Knowledge.
+\url{https://eprint.iacr.org/2019/953}.
+
+\bibitem{StarkWare2021}
+StarkWare Industries (2021).
+STARKs: Scalable, Transparent ARguments of Knowledge.
+\url{https://starkware.co/stark-101}.
+
+\bibitem{Kairouz2021}
+Kairouz, P., McMahan, H.~B., Avent, B., et~al. (2021).
+Advances and open problems in federated learning.
+\textit{Foundations and Trends in Machine Learning}, 14(1--2), 1--210.
+
+\bibitem{Li2020Survey}
+Li, T., Sahu, A.~K., Talwalkar, A., \& Smith, V. (2020).
+Federated learning: Challenges, methods, and future directions.
+\textit{IEEE Signal Processing Magazine}, 37(3), 50--60.
+
+\bibitem{Rieke2020}
+Rieke, N., Hancox, J., Li, W., Milletari, F., Roth, H.~R., Albarqouni, S.,
+\& Cardoso, M.~J. (2020).
+The future of digital health with federated learning.
+\textit{NPJ Digital Medicine}, 3(1), 119.
+
+\bibitem{Sheller2020}
+Sheller, M.~J., Edwards, B., Reina, G.~A., Martin, J., Pati, S.,
+Kotrotsou, A., \& Bakas, S. (2020).
+Federated learning in medicine: Facilitating multi-institutional
+collaborations without sharing patient data.
+\textit{Scientific Reports}, 10(1), 12598.
+
+\bibitem{Dayan2021}
+Dayan, I., Roth, H.~R., Zhong, A., Harouni, A., Gentili, A.,
+Abidin, A.~Z., \& Feng, J. (2021).
+Federated learning for predicting clinical outcomes in patients with
+COVID-19.
+\textit{Nature Medicine}, 27(10), 1735--1743.
+
+\bibitem{Mnih2015}
+Mnih, V., Kavukcuoglu, K., Silver, D., Rusu, A.~A., Veness, J.,
+Bellemare, M.~G., \& Hassabis, D. (2015).
+Human-level control through deep reinforcement learning.
+\textit{Nature}, 518(7540), 529--533.
+
+\bibitem{VanHasselt2016}
+Van~Hasselt, H., Guez, A., \& Silver, D. (2016).
+Deep reinforcement learning with double Q-learning.
+\textit{Proceedings of AAAI}, 30(1), 2094--2100.
+
+\bibitem{Pillutla2022}
+Pillutla, K., Kakade, S.~M., \& Harchaoui, Z. (2022).
+Robust aggregation for federated learning.
+\textit{IEEE Transactions on Signal Processing}, 70, 1142--1154.
+
+\bibitem{ElMhamdi2018}
+El~Mhamdi, E.~M., Guerraoui, R., \& Rouault, S. (2018).
+The hidden vulnerability of distributed learning in Byzantium.
+\textit{Proceedings of ICML}, 80, 3521--3530.
+
+\bibitem{Boneh2018}
+B{\"u}nz, B., Bootle, J., Boneh, D., Poelstra, A., Wuille, P., \&
+Maxwell, G. (2018).
+Bulletproofs: Short proofs for confidential transactions and more.
+\textit{Proceedings of IEEE S\&P}, 315--334.
+
+\bibitem{Nakamoto2008}
+Nakamoto, S. (2008).
+Bitcoin: A peer-to-peer electronic cash system.
+\url{https://bitcoin.org/bitcoin.pdf}.
+
+\bibitem{Androulaki2018}
+Androulaki, E., Barger, A., Bortnikov, V., Cachin, C., Christidis, K.,
+De~Caro, A., \& Yellick, J. (2018).
+Hyperledger Fabric: A distributed operating system for permissioned
+blockchains.
+\textit{Proceedings of EuroSys}, 30.
+
+\bibitem{Benet2014}
+Benet, J. (2014).
+IPFS --- Content addressed, versioned, P2P file system.
+arXiv:1407.3561.
+
+\bibitem{Shamir1979}
+Shamir, A. (1979).
+How to share a secret.
+\textit{Communications of the ACM}, 22(11), 612--613.
+
+\bibitem{Douceur2002}
+Douceur, J.~R. (2002).
+The Sybil attack.
+\textit{Proceedings of IPTPS}, 2429, 251--260.
+
+\bibitem{Voigt2017}
+Voigt, P., \& Von~dem~Bussche, A. (2017).
+\textit{The EU General Data Protection Regulation (GDPR): A Practical Guide}.
+Springer.
+
+\bibitem{Truong2021}
+Truong, N., Sun, K., Wang, S., Guitton, F., \& Guo, Y. (2021).
+Privacy preservation in federated learning: An insightful survey from the
+GDPR perspective.
+\textit{Computers \& Security}, 110, 102402.
+
+\bibitem{Guo2020}
+Guo, C., Goldstein, T., Hannun, A., \& Van~Der~Maaten, L. (2020).
+Certified data removal from machine learning models.
+\textit{Proceedings of ICML}, 3832--3842.
+
+\bibitem{Sekhari2021}
+Sekhari, A., Acharya, J., Kamath, G., \& Suresh, A.~T. (2021).
+Remember what you want to forget: Algorithms for machine unlearning.
+\textit{Advances in NeurIPS}, 34.
+
+\bibitem{Wei2020}
+Wei, K., Li, J., Ding, M., Ma, C., Yang, H.~H., Farokhi, F., \& Poor, H.~V.
+(2020).
+Federated learning with differential privacy: Algorithms and performance
+analysis.
+\textit{IEEE Transactions on Information Forensics and Security}, 15,
+3454--3469.
+
+\bibitem{Geyer2017}
+Geyer, R.~C., Klein, T., \& Nabi, M. (2017).
+Differentially private federated learning: A client level perspective.
+\textit{NeurIPS Workshop on Privacy in Machine Learning}.
+arXiv:1712.07557.
+
+\bibitem{Yeom2018}
+Yeom, S., Giacomelli, I., Fredrikson, M., \& Jha, S. (2018).
+Privacy risk in machine learning: Analyzing the connection to overfitting.
+\textit{Proceedings of IEEE CSF}, 268--282.
+
+\bibitem{Wang2020Tails}
+Wang, H., Sreenivasan, K., Rajput, S., Vishwakarma, H., Agarwal, S.,
+Sohn, J.~Y., \& Papailiopoulos, D. (2020).
+Attack of the tails: Yes, you really can backdoor federated learning.
+\textit{Advances in NeurIPS}, 33.
+
+\bibitem{Sun2019}
+Sun, Z., Kairouz, P., Suresh, A.~T., \& McMahan, H.~B. (2019).
+Can you really backdoor federated learning?
+arXiv:1911.07963.
+
+\bibitem{Azaria2016}
+Azaria, A., Ekblaw, A., Vieira, T., \& Lippman, A. (2016).
+MedRec: Using blockchain for medical data access and permission management.
+\textit{Proceedings of IEEE Open and Big Data Conference}, 25--30.
+
+\bibitem{Gordon2018}
+Gordon, W.~J., \& Catalini, C. (2018).
+Blockchain technology for healthcare: Facilitating the transition to
+patient-driven interoperability.
+\textit{Computational and Structural Biotechnology Journal}, 16, 224--230.
+
+\bibitem{Politou2021}
+Politou, E., Casino, F., Alepis, E., \& Patsakis, C. (2021).
+Blockchain mutability: Challenges and proposed solutions.
+\textit{IEEE Transactions on Emerging Topics in Computing}, 9(4),
+1972--1986.
+
+\bibitem{Fung2020}
+Fung, C., Yoon, C.~J., \& Beschastnikh, I. (2020).
+The limitations of federated learning in Sybil settings.
+\textit{Proceedings of RAID}, 301--316.
+
+\bibitem{Zhu2019}
+Zhu, L., Liu, Z., \& Han, S. (2019).
+Deep leakage from gradients.
+\textit{Advances in NeurIPS}, 32.
+
+\bibitem{Chen2021}
+Chen, M., Shlezinger, N., Poor, H.~V., Eldar, Y.~C., \& Cui, S. (2021).
+Communication-efficient federated learning.
+\textit{Proceedings of the National Academy of Sciences}, 118(17),
+e2024789118.
+
+\end{thebibliography}
+
+\end{document}

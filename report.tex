@@ -1,0 +1,56 @@
+\documentclass[11pt]{article}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\title{POISE Framework Experiments and Results}
+\author{POISE Research Team}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This document presents the experimental results and visualizations for the POISE (Proactive Observable Intelligence for Secure Environments) framework, including unlearning comparison, Byzantine convergence analysis, MIA bootstrap distribution, and SHAP two-phase analysis.
+\end{abstract}
+
+\section{Introduction}
+The POISE framework addresses multiple security and privacy challenges in federated learning systems through consensus-based mechanisms. This document summarizes key experimental results.
+
+\section{Figures}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{results/figures/fig_unlearning_comparison.png}
+    \caption{Unlearning comparison: Post-unlearning accuracy vs MIA AUC for different methods and datasets.}
+    \label{fig:unlearning}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{results/figures/fig_byzantine_convergence.png}
+    \caption{Byzantine convergence analysis showing convergence rate and mean isolation episode for varying numbers of Byzantine faults.}
+    \label{fig:byzantine}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{results/figures/fig_mia_bootstrap.png}
+    \caption{Bootstrap distribution of MIA AUC with confidence interval and observed AUC value.}
+    \label{fig:mia}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{results/figures/fig_shap_two_phase.png}
+    \caption{Feature importance from SHAP analysis showing phi dominant post-isolation and tau dominant pre-isolation.}
+    \label{fig:shap}
+\end{figure}
+
+\section{Conclusion}
+The experimental results demonstrate the effectiveness of the POISE framework across various security and privacy metrics in federated learning environments.
+
+\end{document}
