@@ -13,59 +13,67 @@ sns.set_palette("husl")
 os.makedirs('results/figures', exist_ok=True)
 
 def fig_poise_justification_venn():
-    """threat-coverage matrix. 4 rows: gradient poisoning, stealthy behavioural attacks, GDPR Art.17 erasure, membership inference.
-    5 columns: PBFT, BFT-FL, SecAgg, standalone SISA, POISE. Green checkmark if covered, red X if not. POISE column all green."""
+    fig, ax = plt.subplots(figsize=(11, 4))
+    ax.axis('off')
 
-    fig, ax = plt.subplots(1, 1, figsize=(10, 6))
-
-    # Threats (rows)
-    threats = ['Gradient Poisoning', 'Stealthy Behavioural Attacks', 'GDPR Art.17 Erasure', 'Membership Inference']
-    # Methods (columns)
-    methods = ['PBFT', 'BFT-FL', 'SecAgg', 'Standalone SISA', 'POISE']
-
-    # Coverage matrix (True = covered, False = not covered)
-    # Based on POISE paper knowledge:
-    # PBFT: gradient poisoning only
-    # BFT-FL: gradient poisoning + stealthy
-    # SecAgg: gradient poisoning only
-    # Standalone SISA: GDPR only
-    # POISE: all four
+    requirements = ['Gradient poisoning', 'Stealthy behavioural attacks',
+                    'Membership inference', 'Right to erasure (GDPR Art.17)']
+    systems = ['PBFT', 'BFT-FL', 'SecAgg', 'Standalone\nSISA', 'POISE']
     coverage = [
-        [True,  True,  True,  False, True],   # Gradient Poisoning
-        [False, True,  False, False, True],   # Stealthy Behavioural Attacks
-        [False, False, False, True,  True],   # GDPR Art.17 Erasure
-        [False, False, False, False, True]    # Membership Inference
+        [True,  True,  True,  False, True],
+        [False, True,  False, False, True],
+        [False, False, False, False, True],
+        [False, False, False, True,  True],
     ]
 
-    # Set up the table
-    ax.set_xlim(0, len(methods))
-    ax.set_ylim(0, len(threats))
-    ax.set_xticks(np.arange(len(methods)) + 0.5)
-    ax.set_yticks(np.arange(len(threats)) + 0.5)
-    ax.set_xticklabels(methods)
-    ax.set_yticklabels(threats)
+    col_widths = [0.32, 0.12, 0.12, 0.12, 0.14, 0.12]
+    headers = ['Security / compliance requirement'] + systems
+    table_data = []
+    for i, req in enumerate(requirements):
+        row = [req]
+        for j in range(len(systems)):
+            row.append('✓' if coverage[i][j] else '✗')
+        table_data.append(row)
 
-    # Draw grid
-    for i in range(len(threats) + 1):
-        ax.axhline(i, color='black', linewidth=0.5)
-    for j in range(len(methods) + 1):
-        ax.axvline(j, color='black', linewidth=0.5)
+    the_table = ax.table(
+        cellText=table_data,
+        colLabels=headers,
+        cellLoc='center',
+        loc='center',
+        colWidths=col_widths
+    )
+    the_table.auto_set_font_size(False)
+    the_table.set_fontsize(11)
+    the_table.scale(1, 2.2)
 
-    # Add checkmarks/X marks
-    for i in range(len(threats)):
-        for j in range(len(methods)):
-            if coverage[i][j]:
-                # Green checkmark
-                ax.text(j + 0.5, i + 0.5, '✓', ha='center', va='center',
-                       fontsize=20, color='green', fontweight='bold')
+    for (row, col), cell in the_table.get_celld().items():
+        cell.set_edgecolor('#cccccc')
+        cell.set_linewidth(0.5)
+        if row == 0:
+            cell.set_facecolor('#f0f0f0')
+            cell.set_text_props(fontweight='bold', color='black')
+            if col == 5:
+                cell.set_text_props(fontweight='bold', color='#185FA5')
+        else:
+            txt = cell.get_text().get_text()
+            if col == 0:
+                cell.set_facecolor('white')
+                cell.set_text_props(ha='left', color='black')
+            elif txt == '✓':
+                cell.set_facecolor('#f0fff4')
+                cell.set_text_props(color='#1D9E75', fontsize=14)
             else:
-                # Red X
-                ax.text(j + 0.5, i + 0.5, '✗', ha='center', va='center',
-                       fontsize=20, color='red', fontweight='bold')
+                cell.set_facecolor('#fff5f5')
+                cell.set_text_props(color='#E24B4A', fontsize=14)
+            if col == 5:
+                cell.set_facecolor('#eef4ff' if txt == '✓' else '#fff5f5')
 
-    ax.set_title('Why POISE Requires All Four Layers', fontsize=16, fontweight='bold', pad=20)
+    ax.set_title('Security and compliance coverage across systems',
+                 fontsize=13, fontweight='bold', pad=12)
     plt.tight_layout()
-    plt.savefig('results/figures/fig_poise_justification_venn.png', dpi=300, bbox_inches='tight')
+    os.makedirs('results/figures', exist_ok=True)
+    plt.savefig('results/figures/fig_poise_justification_venn.png',
+                dpi=300, bbox_inches='tight')
     plt.close()
 
 def fig_unlearning_comparison():
@@ -269,7 +277,7 @@ def fig_shap_two_phase():
 
 # Generate all figures
 if __name__ == "__main__":
-    print("Generating figure 1: Threat Coverage Matrix...")
+    print("Generating figure 1: Security and Compliance Coverage...")
     fig_poise_justification_venn()
 
     print("Generating figure 2: Unlearning Comparison...")
