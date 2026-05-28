@@ -24,11 +24,16 @@ def fig_poise_justification_venn():
     methods = ['PBFT', 'BFT-FL', 'SecAgg', 'Standalone SISA', 'POISE']
 
     # Coverage matrix (True = covered, False = not covered)
-    # Based on POISE paper knowledge
+    # Based on POISE paper knowledge:
+    # PBFT: gradient poisoning only
+    # BFT-FL: gradient poisoning + stealthy
+    # SecAgg: gradient poisoning only
+    # Standalone SISA: GDPR only
+    # POISE: all four
     coverage = [
-        [False, False, False, False, True],   # Gradient Poisoning
-        [False, False, False, False, True],   # Stealthy Behavioural Attacks
-        [False, False, False, False, True],   # GDPR Art.17 Erasure
+        [True,  True,  True,  False, True],   # Gradient Poisoning
+        [False, True,  False, False, True],   # Stealthy Behavioural Attacks
+        [False, False, False, True,  True],   # GDPR Art.17 Erasure
         [False, False, False, False, True]    # Membership Inference
     ]
 
@@ -58,7 +63,7 @@ def fig_poise_justification_venn():
                 ax.text(j + 0.5, i + 0.5, '✗', ha='center', va='center',
                        fontsize=20, color='red', fontweight='bold')
 
-    ax.set_title('Threat Coverage Matrix', fontsize=16, fontweight='bold', pad=20)
+    ax.set_title('Why POISE Requires All Four Layers', fontsize=16, fontweight='bold', pad=20)
     plt.tight_layout()
     plt.savefig('results/figures/fig_poise_justification_venn.png', dpi=300, bbox_inches='tight')
     plt.close()
@@ -106,7 +111,6 @@ def fig_unlearning_comparison():
     ax.set_xticks(x)
     ax.set_xticklabels(labels)
     ax.legend()
-    ax.grid(True, alpha=0.3, axis='y')
 
     # Add value labels on bars
     def autolabel(bars):
@@ -174,7 +178,6 @@ def fig_byzantine_convergence():
     ax1.legend(lines1 + lines2, labels1 + labels2, loc='center right')
 
     ax1.set_title('Byzantine Convergence Analysis', fontsize=14, fontweight='bold')
-    ax1.grid(True, alpha=0.3)
 
     plt.tight_layout()
     plt.savefig('results/figures/fig_byzantine_convergence.png', dpi=300, bbox_inches='tight')
@@ -194,21 +197,19 @@ def fig_mia_bootstrap():
     ci_lower = data['summary']['target_confidence_auc']['bootstrap_ci95'][0]
     ci_upper = data['summary']['target_confidence_auc']['bootstrap_ci95'][1]
 
-    # Generate synthetic bootstrap samples for histogram (since we don't have raw samples)
-    np.random.seed(42)
-    bootstrap_samples = np.random.normal(target_auc_mean, target_auc_std, 1000)
-    bootstrap_samples = np.clip(bootstrap_samples, 0, 1)  # Keep in valid AUC range
+    # Extract real per_seed target_attack_auc values
+    target_attack_auc_values = [row["target_attack_auc"] for row in data["per_seed"]]
 
     # Create the plot
     fig, ax = plt.subplots(1, 1, figsize=(10, 6))
 
-    # Histogram
-    n, bins, patches = ax.hist(bootstrap_samples, bins=30, alpha=0.7, color='skyblue', edgecolor='navy', density=True)
+    # Histogram of real target_attack_auc values
+    n, bins, patches = ax.hist(target_attack_auc_values, bins=10, alpha=0.7, color='skyblue', edgecolor='navy', density=True)
 
-    # Vertical line at observed AUC
+    # Vertical line at observed AUC (mean of target_confidence_auc)
     ax.axvline(target_auc_mean, color='red', linestyle='-', linewidth=2, label=f'Observed AUC = {target_auc_mean:.4f}')
 
-    # Shaded CI region
+    # Shaded CI region (from target_confidence_auc bootstrap CI)
     ax.axvspan(ci_lower, ci_upper, alpha=0.3, color='yellow', label=f'95% CI: [{ci_lower:.4f}, {ci_upper:.4f}]')
 
     # Vertical line at 0.5 (random guessing)
@@ -219,7 +220,6 @@ def fig_mia_bootstrap():
     ax.set_ylabel('Density', fontsize=12)
     ax.set_title('Bootstrap Distribution of MIA AUC with Confidence Interval', fontsize=14, fontweight='bold')
     ax.legend()
-    ax.grid(True, alpha=0.3)
 
     plt.tight_layout()
     plt.savefig('results/figures/fig_mia_bootstrap.png', dpi=300, bbox_inches='tight')
@@ -253,7 +253,6 @@ def fig_shap_two_phase():
     ax.set_xlabel('SHAP Importance Value', fontsize=12)
     ax.set_title('Feature Importance from SHAP Analysis\n(phi dominant post-isolation, tau dominant pre-isolation)',
                  fontsize=14, fontweight='bold')
-    ax.grid(True, alpha=0.3, axis='x')
 
     # Add value labels on bars
     for i, (bar, imp) in enumerate(zip(bars, importance)):
