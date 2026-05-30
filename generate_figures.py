@@ -37,8 +37,8 @@ def fig_unlearning_comparison():
         mia_auc_means.append(summary['mia_auc_mean'])
         mia_auc_stds.append(summary['mia_auc_std'])
 
-    # Set up the plot
-    fig, ax = plt.subplots(1, 1, figsize=(10, 6))
+    # Set up the plot with wider figure to prevent cutoff
+    fig, ax = plt.subplots(1, 1, figsize=(12, 6))
 
     x = np.arange(len(labels))
     width = 0.35
@@ -110,6 +110,10 @@ def fig_byzantine_convergence():
     ax1.tick_params(axis='y', labelcolor=color1)
     ax1.set_ylim(0, 1)
 
+    # Set x-axis to show only discrete f=1, f=2, f=3 labels
+    ax1.set_xticks(f_values)
+    ax1.set_xticklabels([f'$f={{{f_val}}}$' for f_val in f_values])
+
     # Right axis: mean isolation episode
     ax2 = ax1.twinx()
     color2 = 'tab:red'
@@ -164,6 +168,10 @@ def fig_mia_bootstrap():
     ax.set_xlabel('MIA AUC', fontsize=12)
     ax.set_ylabel('Density', fontsize=12)
     ax.set_title('Bootstrap Distribution of MIA AUC with Confidence Interval', fontsize=14, fontweight='bold')
+
+    # Set x-axis range to cover full CI plus margins (minimum 0.40 to 0.60)
+    ax.set_xlim(0.40, 0.60)
+
     ax.legend()
 
     plt.tight_layout()
