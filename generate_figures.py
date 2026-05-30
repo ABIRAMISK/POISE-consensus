@@ -112,7 +112,8 @@ def fig_byzantine_convergence():
 
     # Set x-axis to show only discrete f=1, f=2, f=3 labels
     ax1.set_xticks(f_values)
-    ax1.set_xticklabels([f'$f={{{f_val}}}$' for f_val in f_values])
+    ax1.set_xticklabels(['f=1', 'f=2', 'f=3'])
+    ax1.set_xlim([0.5, 3.5])
 
     # Right axis: mean isolation episode
     ax2 = ax1.twinx()
