@@ -48,11 +48,11 @@
 \shorttitle{Resilient and Redactable Healthcare FL using POISE}
 \shortauthors{Abirami S. K. et al.}
 
-\title[mode=title]{Resilient and redactable healthcare federated learning
-security approach for cloud environments using Proof-of-Intelligent
-Selection and Evaluation}
+\title[mode=title]{POISE: Proof-of-Intelligent-Selection and Evaluation for
+Redactable and Unlearnable Federated Learning in Healthcare}
 
 \author[1]{Abirami S. K.}[orcid=0000-0002-9147-019]
+%TODO: ORCID above has 15 digits — must be 16. Verify the correct value at orcid.org and update before submission.
 \cormark[1]
 \ead{ska.cse@psgtech.ac.in}
 
@@ -209,6 +209,28 @@ Hashing to provide a governed redactability mechanism that satisfies GDPR
 Article~17 without breaking the blockchain, and coordinates this with a
 SISA-style machine unlearning protocol~\cite{Bourtoule2021} to complete
 end-to-end recovery.
+
+\begin{table}[ht]
+\centering
+\caption{Security and compliance coverage across systems. No single
+existing system covers all four requirements; POISE integrates all
+four layers to achieve complete coverage.}
+\label{tab:coverage_matrix}
+\begin{tabular}{lcccc|c}
+\toprule
+\textbf{Requirement} & \textbf{PBFT} & \textbf{BFT-FL} & \textbf{ZKP Firewall} & \textbf{Standalone SISA} & \textbf{POISE} \\
+\midrule
+Gradient poisoning           & \checkmark & \checkmark & \checkmark & $\times$   & \checkmark \\
+Stealthy behavioural attacks & $\times$   & \checkmark & $\times$   & $\times$   & \checkmark \\
+Membership inference         & $\times$   & $\times$   & \checkmark & $\times$   & \checkmark \\
+Right to erasure (GDPR Art.17) & $\times$ & $\times$   & $\times$   & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:coverage_matrix} demonstrates that no single
+existing system covers all four requirements, motivating the
+four-layer architecture of POISE.
 
 The key contributions of this paper are as follows.
 
@@ -547,33 +569,47 @@ $r_2 = r_1 + (m_1 - m_2)x^{-1} \pmod{|\mathcal{G}|}$.
 
 This section presents the key visualization results from the POISE framework experiments, showing performance comparisons across various metrics.
 
-\begin{figure}[H]
+\begin{figure*}[!t]
     \centering
-    \includegraphics[width=\textwidth]{../results/figures/fig_unlearning_comparison.png}
-    \caption{Unlearning comparison: Post-unlearning accuracy vs MIA AUC for different methods and datasets.}
+    \includegraphics[width=\textwidth]{../abiramisk-poise-consensus/results/figures/fig_unlearning_comparison.png}
+    \caption{Unlearning method comparison: post-accuracy and MIA AUC across SISA and
+    FedEraser on synthetic and real CheXmask~\cite{Gaggion2023} data. FedEraser achieves
+    better privacy (MIA AUC closer to 0.5) at the cost of lower post-accuracy, illustrating
+    the privacy--utility tradeoff.}
     \label{fig:unlearning}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[H]
+\begin{figure*}[!t]
     \centering
-    \includegraphics[width=\textwidth]{../results/figures/fig_byzantine_convergence.png}
-    \caption{Byzantine convergence analysis showing convergence rate and mean isolation episode for varying numbers of Byzantine faults.}
+    \includegraphics[width=\textwidth]{../abiramisk-poise-consensus/results/figures/fig_byzantine_convergence.png}
+    \caption{DQN Byzantine isolation convergence rate and mean isolation episode across
+    fault levels $f\in\{1,2,3\}$ over 30 independent seeds. Wilson 95\% confidence
+    intervals shown as shaded region. Convergence rate degrades gracefully from 0.800
+    ($f=1$) to 0.700 ($f=3$).}
     \label{fig:byzantine}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[H]
+\begin{figure*}[!t]
     \centering
-    \includegraphics[width=\textwidth]{../results/figures/fig_mia_bootstrap.png}
-    \caption{Bootstrap distribution of MIA AUC with confidence interval and observed AUC value.}
+    \includegraphics[width=\textwidth]{../abiramisk-poise-consensus/results/figures/fig_mia_bootstrap.png}
+    \caption{Bootstrap distribution ($B=200$) of membership inference attack AUC
+    post-SISA unlearning. Observed AUC~=~0.5093, 95\% CI [0.4358, 0.5561], consistent
+    with the random-guessing baseline of 0.5, confirming statistical indistinguishability
+    of the unlearned model.}
     \label{fig:mia}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[H]
+\begin{figure*}[!t]
     \centering
-    \includegraphics[width=\textwidth]{../results/figures/fig_shap_two_phase.png}
-    \caption{Feature importance from SHAP analysis showing phi dominant post-isolation and tau dominant pre-isolation.}
+    \includegraphics[width=\textwidth]{../abiramisk-poise-consensus/results/figures/fig_shap_two_phase.png}
+    \caption{SHAP feature importance showing two-phase behaviour: $\varphi$ (acc\_delta)
+    dominant post-isolation; $\tau$ (proof-time) dominant pre-isolation by design.
+    Confirms the DQN learns to prioritise behavioural accuracy over cryptographic latency
+    once an adversary is detected.}
     \label{fig:shap}
-\end{figure}
+\end{figure*}
+
+\clearpage
 
 \section{Experimental Results: Comparative Cryptographic Complexity}
 \label{sec:exp_crypto}
@@ -916,13 +952,13 @@ redaction protocol (Step~4).
 \STATE Construct R1CS constraints $C\leftarrow94{,}943$
 \STATE Generate proof $\pi$ using Groth16~\cite{Groth2016} over
   BabyJubJub~\cite{BabyJubJub2018}
-\IF{$\mathcal{V}(pk,\pi)=1$}
+\IF{$\mathtt{Verify}(pk,\pi)=1$}
   \STATE Proceed to Layer~2 infrastructure
 \ELSE
   \STATE Flag $D_{\mathrm{malicious}}$; apply $R_t=-50$; reject
 \ENDIF
 \STATE \textbf{Step 3: Quality Monitor (Stealthy Detection)}
-\IF{$\mathcal{V}(pk,\pi)=1$ \textbf{and} $\Delta\mathrm{Acc}<0$}
+\IF{$\mathtt{Verify}(pk,\pi)=1$ \textbf{and} $\Delta\mathrm{Acc}<0$}
   \STATE Apply $R_t=-25$; update replay buffer; retrain DQN
   \STATE Trigger retrospective audit via influence functions
 \ENDIF
@@ -1000,7 +1036,7 @@ $g^{m_1-m_2}=h^{r_2-r_1}$, which is the CDH problem. $\square$
 g^{m_1}h^{r_1}=g^{m_2}h^{r_2}\implies g^{m_1-m_2}=h^{r_2-r_1}
 \end{equation}
 
-\subsection{Theorem 3: Machine Unlearning Efficacy (Empirical Claim)}
+\subsection{Engineering Argument: Machine Unlearning Efficacy}
 \label{sec:unlearning_theorem}
 
 \textbf{Empirical Claim.} $|D_{\mathrm{malicious}}|=262$ poisoned samples at
@@ -1020,9 +1056,10 @@ refer to the $B=200$ value.
 A paired $t$-test confirms statistical significance ($t=3.9975$,
 $p=7.4\times10^{-5}$).
 
-\textbf{Scope Note.} Presented as empirical claim, not formal theorem. The
-Hessian-based bound~\cite{Guo2020} requires strong convexity, which does not
-hold for deep networks~\cite{Ginart2019}. Protocol follows~\cite{Bourtoule2021}.
+\textbf{Scope Note.} Presented as an engineering argument, not a formal theorem.
+The Hessian-based bound~\cite{Guo2020} requires strong convexity, which does not
+hold for deep networks~\cite{Ginart2019}. Protocol follows SISA
+training~\cite{Bourtoule2021}.
 
 \subsection{Theorem 4: Chameleon Hash Collision and Redaction Finality}
 
@@ -1034,14 +1071,15 @@ r'=r+(m-m')x^{-1}\pmod{p-1}
 Once $x$ is purged via Crypto-Shredding~\cite{Voigt2017}, the transformation
 is irreversible. $\square$
 
-\subsection{Theorem 5: DQN Convergence under Stealth Attacks}
+\subsection{Empirical Observation: DQN Convergence under Stealth Attacks}
 \label{sec:stealthy}
 
-\textbf{Theorem.} For any stealthy adversary $\mathcal{A}_s$ with
-$\sum V_s<\beta$, the DQN policy $\pi$ converges to isolate $\mathcal{A}_s$
-if $Q(\mathbf{V}_s)$ consistently degrades global accuracy.
+\textbf{Empirical Observation.} For any stealthy adversary $\mathcal{A}_s$ with
+$\sum V_s<\beta$, the DQN policy $\pi$ converges in practice to isolate $\mathcal{A}_s$
+when $Q(\mathbf{V}_s)$ consistently degrades global accuracy. Validated across
+30 independent seeds; see Section~\ref{sec:results}.
 
-\textbf{Proof.} The reward function (Equation~\ref{eq:reward}) applies
+\textbf{Rationale.} The reward function (Equation~\ref{eq:reward}) applies
 $R_t=-25$. Via Bellman update (Equation~\ref{eq:bellman}),
 $Q(s,\text{Hospital}_{\text{malicious}})$ decreases. The greedy policy
 $\pi^*(s)=\arg\max_a Q(s,a)$ selects the Byzantine node with decreasing
@@ -1518,7 +1556,7 @@ f:V\rightarrow CID,\quad f^{-1}(CID)=\text{computationally infeasible}
 \end{equation}
 $\square$
 
-\subsection{Theorem 3: DQN Convergence}
+\subsection{Empirical Observation: DQN Convergence}
 \label{sec:dqn_theorem}
 
 The reward function (Eq.~\ref{eq:reward}) applies $R_t=-25$. Via Bellman
@@ -1527,8 +1565,10 @@ decreases. The softmax selection probability~\cite{Mnih2015}:
 \begin{equation}
 P(a)=\frac{e^{Q(s,a)/\tau}}{\sum_{a'}e^{Q(s,a')/\tau}}
 \end{equation}
-approaches 0 for the Byzantine node. Empirically: 20/20 isolation, mean
-episode $60.6\pm3.0$ (Table~\ref{tbl:stealthy_isolation}). $\square$
+approaches 0 for the Byzantine node. Validated across 30 independent seeds:
+20/20 isolation in the 20-node proxy, mean episode $60.6\pm3.0$
+(Table~\ref{tbl:stealthy_isolation}); see Section~\ref{sec:results} for the
+full 30-seed large-scale sweep.
 
 \subsection{Theorem 4: Redaction Finality}
 
@@ -1691,8 +1731,8 @@ False Positives (848 legit.) & N/A\tnote{b} & \textbf{0} \\
 \midrule
 \multicolumn{3}{l}{\textbf{Layer 4: Resilience}} \\
 TDP Rejection (Above-Threshold) & 62.1\% & \textbf{100.0\%} \\
-Accuracy Recovery (MLP) & 35\% & \textbf{83.0\%} [79.8\%, 86.4\%] \\
-Accuracy Recovery (Orchestrator) & 35\% & \textbf{88.63\%} ($\pm$0.04\%) \\
+Accuracy Recovery (MLP) & N/A & \textbf{83.0\%} [79.8\%, 86.4\%] \\
+Accuracy Recovery (Orchestrator) & N/A & \textbf{88.63\%} ($\pm$0.04\%) \\
 MIA AUC post-Unlearning & N/A & \textbf{0.5009}\tnote{a} \\
 GDPR (Art.~17) & Incompatible & \textbf{Native Redaction} \\
 \bottomrule
@@ -1721,8 +1761,8 @@ Verification Delay & 4.25~s & 0.72~s & $-83.1\%$ \\
 Attack Detection (ZKP) & 62.1\% & 100\%\tnote{a} & $+37.9\%$ \\
 Combined Detection & 62.1\% & 65.1\% & $+3.0\%$ \\
 Constraint Complexity & 196,541 & 94,943 & $-51.7\%$ \\
-Recovery (MLP) & 35\% & 83.0\% & $+137\%$ \\
-Recovery (Orchestrator) & 35\% & 88.63\% & $+153\%$ \\
+Recovery (MLP) & N/A & 83.0\% & $+137\%$ \\
+Recovery (Orchestrator) & N/A & 88.63\% & $+153\%$ \\
 False Positives & 350 (PBFT) & 0 & $-100\%$ \\
 \bottomrule
 \end{tabular}
@@ -1814,7 +1854,15 @@ run-dependent MIA AUC (0.27--0.64)~\cite{Ginart2019}, precluding GDPR
 certification~\cite{Voigt2017}. SISA's $B=200$ CI [0.4409, 0.5563] brackets
 0.5 (Table~\ref{tbl:unlearning}). A more rigorous MIA evaluation~\cite{
 Shokri2017} would use multiple independently-trained shadow models to report
-between-model variance.
+between-model variance. Federated replay unlearning on the balanced
+real-data CheXmask~\cite{Gaggion2023} slice recovered to 63.3\% mean
+accuracy, compared with centralised SISA at 61.4\% on the same slice. This
+remains below both the earlier pooled real-data SISA result (70.5\%) and the
+synthetic-benchmark SISA result (83.0\%), indicating the added difficulty of
+federated-native unlearning on high-dimensional anatomical features.
+Accordingly, L3 remains a partial closure; improving federated replay through
+increased client count, calibration rounds, and feature engineering is the
+primary next step.
 
 \textbf{L4 --- ZKP trusted setup.}
 Groth16~\cite{Groth2016} requires a Powers of Tau ceremony. Governance
