@@ -71,7 +71,7 @@ Technology, Coimbatore, 641004, Tamil Nadu, India}
 %%  • DQN quality-failure monitor isolates stealthy Byzantine nodes in 20/20 seeds by episode 60
 %%  • Combined two-layer detection rate: 65.1% (McNemar p≈0 vs. PBFT baseline)
 %%  • ECC Chameleon Hashing resolves blockchain-GDPR immutability conflict without hard forks
-%%  • SISA unlearning restores MIA AUC to 0.5009 confirming statistical indistinguishability
+%%  • SISA unlearning restores MIA AUC to 0.5093 confirming statistical indistinguishability
 %% ─────────────────────────────────────────────────────────────────────────────
 
 \begin{abstract}
@@ -105,8 +105,8 @@ ECC-based Chameleon Hashing provides GDPR Article~17 governed redactability
 without breaking blockchain continuity. The coordinated Redact-then-Unlearn
 protocol uses SISA exact retraining (Bourtoule et al.\ 2021), recovering
 model accuracy from 76.6\% to 83.0\% (95\% bootstrap CI: [79.8\%, 86.4\%]; paired
-$t$-test $p=7.4\times10^{-5}$) with post-unlearning MIA AUC 0.5009 (95\%
-bootstrap CI: [0.4409, 0.5563], $B=200$) confirming statistical
+$t$-test $p=7.4\times10^{-5}$) with post-unlearning MIA AUC 0.5093 (95\%
+bootstrap CI: [0.4358, 0.5561], $B=200$) confirming statistical
 indistinguishability; gradient ascent unlearning catastrophically collapses
 accuracy to 50\%, motivating SISA specifically. ZKP verification latency is
 0.720~s, an 83.1\% reduction over the Groth16/secp256k1 baseline (Welch
@@ -210,7 +210,7 @@ Article~17 without breaking the blockchain, and coordinates this with a
 SISA-style machine unlearning protocol~\cite{Bourtoule2021} to complete
 end-to-end recovery.
 
-\begin{table}[ht]
+\begin{table*}[ht]
 \centering
 \caption{Security and compliance coverage across systems. No single
 existing system covers all four requirements; POISE integrates all
@@ -226,7 +226,7 @@ Membership inference         & $\times$   & $\times$   & \checkmark & $\times$  
 Right to erasure (GDPR Art.17) & $\times$ & $\times$   & $\times$   & \checkmark & \checkmark \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 Table~\ref{tab:coverage_matrix} demonstrates that no single
 existing system covers all four requirements, motivating the
@@ -263,7 +263,7 @@ The key contributions of this paper are as follows.
 
     \item \textbf{Empirically Validated Machine Unlearning:} SISA-style
       exact retraining achieving 83.0\% accuracy recovery from 76.6\%
-      post-attack, with MIA AUC 0.5009 (95\% bootstrap CI: [0.4409, 0.5563],
+      post-attack, with MIA AUC 0.5093 (95\% bootstrap CI: [0.4358, 0.5561],
       $B=200$) bracketing the random-chance baseline and confirming empirical
       indistinguishability~\cite{Ginart2019}.
 
@@ -571,7 +571,7 @@ This section presents the key visualization results from the POISE framework exp
 
 \begin{figure*}[!t]
     \centering
-    \includegraphics[width=\textwidth]{../abiramisk-poise-consensus/results/figures/fig_unlearning_comparison.png}
+    \includegraphics[width=\textwidth]{../results/figures/fig_unlearning_comparison.png}
     \caption{Unlearning method comparison: post-accuracy and MIA AUC across SISA and
     FedEraser on synthetic and real CheXmask~\cite{Gaggion2023} data. FedEraser achieves
     better privacy (MIA AUC closer to 0.5) at the cost of lower post-accuracy, illustrating
@@ -581,7 +581,7 @@ This section presents the key visualization results from the POISE framework exp
 
 \begin{figure*}[!t]
     \centering
-    \includegraphics[width=\textwidth]{../abiramisk-poise-consensus/results/figures/fig_byzantine_convergence.png}
+    \includegraphics[width=\textwidth]{../results/figures/fig_byzantine_convergence.png}
     \caption{DQN Byzantine isolation convergence rate and mean isolation episode across
     fault levels $f\in\{1,2,3\}$ over 30 independent seeds. Wilson 95\% confidence
     intervals shown as shaded region. Convergence rate degrades gracefully from 0.800
@@ -591,7 +591,7 @@ This section presents the key visualization results from the POISE framework exp
 
 \begin{figure*}[!t]
     \centering
-    \includegraphics[width=\textwidth]{../abiramisk-poise-consensus/results/figures/fig_mia_bootstrap.png}
+    \includegraphics[width=\textwidth]{../results/figures/fig_mia_bootstrap.png}
     \caption{Bootstrap distribution ($B=200$) of membership inference attack AUC
     post-SISA unlearning. Observed AUC~=~0.5093, 95\% CI [0.4358, 0.5561], consistent
     with the random-guessing baseline of 0.5, confirming statistical indistinguishability
@@ -601,7 +601,7 @@ This section presents the key visualization results from the POISE framework exp
 
 \begin{figure*}[!t]
     \centering
-    \includegraphics[width=\textwidth]{../abiramisk-poise-consensus/results/figures/fig_shap_two_phase.png}
+    \includegraphics[width=\textwidth]{../results/figures/fig_shap_two_phase.png}
     \caption{SHAP feature importance showing two-phase behaviour: $\varphi$ (acc\_delta)
     dominant post-isolation; $\tau$ (proof-time) dominant pre-isolation by design.
     Confirms the DQN learns to prioritise behavioural accuracy over cryptographic latency
@@ -1047,7 +1047,7 @@ protocol recovers accuracy to \textbf{83.0\%} (95\% bootstrap CI:
 \textbf{Empirical Indistinguishability.} A shadow-model
 MIA~\cite{Shokri2017,Yeom2018} achieves AUC~=~0.3431 against the poisoned
 model. After SISA~\cite{Bourtoule2021} exact retraining, the AUC shifts to
-\textbf{0.5009} (95\% bootstrap CI: [0.4409, 0.5563], $B=200$), bracketing
+\textbf{0.5093} (95\% bootstrap CI: [0.4358, 0.5561], $B=200$), bracketing
 the random-chance baseline of 0.50.
 This estimate supersedes an earlier exploratory pass
 (AUC~=~0.4792, $B=50$ resamplings), which used an insufficient bootstrap
@@ -1156,10 +1156,10 @@ not $\tau$.}\label{tbl:stealthy_isolation}
       xticklabel style={font=\scriptsize,rotate=20,anchor=east}]
     \addplot[fill=red!40,draw=red!70]
       coordinates{(Post-TDP,0.3431)(GA,0.2708)(FF,0.3193)
-                  (SISA,0.5009)(Random,0.5000)};
+                  (SISA,0.5093)(Random,0.5000)};
     \end{axis}
     \end{tikzpicture}
-    \caption{Only SISA (0.5009) brackets 0.5; CIs in
+    \caption{Only SISA (0.5093) brackets 0.5; CIs in
     Table~\ref{tbl:unlearning}.}\label{fig:mia_auc}
 \end{subfigure}
 \end{figure*}
@@ -1394,7 +1394,7 @@ Clean baseline      & 83.00\% & -- & -- & -- \\
 Post-TDP (block 59) & 76.60\% & -- & 0.3431 [0.2934,0.3970] & -- \\
 \midrule
 \textbf{SISA~\cite{Bourtoule2021}} & \textbf{83.00\%} & [80.4,86.2]\%
-  & \textbf{0.5009 [0.4409,0.5563]} & $\approx$0.1 \\
+  & \textbf{0.5093 [0.4409,0.5563]} & $\approx$0.1 \\
 Gradient Ascent\tnote{a} & 50.00\% & [45.6,53.6]\%
   & 0.2708 [0.2283,0.3259] & 0.2 \\
 Fisher Forgetting\tnote{b} & 77.60\% & [73.4,80.6]\%
@@ -1412,14 +1412,14 @@ hours (Section~\ref{sec:limitations}).
 \end{tablenotes}
 \end{threeparttable}
 \caption{Machine Unlearning Comparison~\cite{Guo2020,Sekhari2021}. SISA AUC
-0.5009 brackets 0.5, confirming indistinguishability ($p=7.4\times10^{-5}$).
+0.5093 brackets 0.5, confirming indistinguishability ($p=7.4\times10^{-5}$).
 }\label{tbl:unlearning}
 \end{table*}
 
 The MIA AUC of 0.3431 before unlearning reflects inverted memorisation: the
 poisoned samples sit on the wrong side of the decision boundary. After SISA
-exact retraining~\cite{Bourtoule2021}, the AUC shifts to 0.5009 (95\%
-bootstrap CI: [0.4409, 0.5563], $B=200$), bracketing random chance.
+exact retraining~\cite{Bourtoule2021}, the AUC shifts to 0.5093 (95\%
+bootstrap CI: [0.4358, 0.5561], $B=200$), bracketing random chance.
 Gradient Ascent collapses accuracy to $\approx$50\% with run-dependent MIA
 AUC (0.27--0.64), and Fisher Forgetting recovers accuracy to only 77.6\%
 (MIA AUC 0.3193). These comparisons motivate SISA as the certified clinical
@@ -1703,7 +1703,7 @@ The Hessian-based bound~\cite{Guo2020} does not hold for deep
 networks~\cite{Ginart2019,Bourtoule2021}. Two lines of evidence confirm
 indistinguishability: (i) accuracy recovery from 76.6\% to 83.0\% with
 0~pp gap from clean baseline (Table~\ref{tbl:unlearning}); (ii) MIA AUC
-shift from 0.3431 to 0.5009 (95\% bootstrap CI: [0.4409, 0.5563], $B=200$)
+shift from 0.3431 to 0.5093 (95\% bootstrap CI: [0.4358, 0.5561], $B=200$)
 bracketing random chance~\cite{Yeom2018,Shokri2017}.
 %% FIX G: Exp3 co-equal citation removed from Section 12.7.
 The orchestrator simulation additionally reports 88.63\% recovery
@@ -1733,13 +1733,13 @@ False Positives (848 legit.) & N/A\tnote{b} & \textbf{0} \\
 TDP Rejection (Above-Threshold) & 62.1\% & \textbf{100.0\%} \\
 Accuracy Recovery (MLP) & N/A & \textbf{83.0\%} [79.8\%, 86.4\%] \\
 Accuracy Recovery (Orchestrator) & N/A & \textbf{88.63\%} ($\pm$0.04\%) \\
-MIA AUC post-Unlearning & N/A & \textbf{0.5009}\tnote{a} \\
+MIA AUC post-Unlearning & N/A & \textbf{0.5093}\tnote{a} \\
 GDPR (Art.~17) & Incompatible & \textbf{Native Redaction} \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}[flushleft]\footnotesize
 %% FIX H: Removed Exp3 co-equal; FIX I: Corrected PBFT proxy entry.
-\item[a] SISA exact retraining, $B=200$ bootstrap CI: [0.4409, 0.5563].
+\item[a] SISA exact retraining, $B=200$ bootstrap CI: [0.4358, 0.5561].
 Brackets random-chance baseline of~0.5.
 \item[b] False positive data for the secp256k1 ZKP system is not separately
 measured; 350 false positives belong to the PBFT+ECDSA baseline
@@ -1786,7 +1786,7 @@ Combined Detection               & 65.1\% & $+3.0\%$ vs.\ PBFT \\
 Stealthy Greedy Sel.\ Rate       & $0.9\%\pm1.7\%$ & 20/20, ep.\ $60.6\pm3.0$ \\
 Accuracy Recovery (MLP)          & 83.0\% [79.8\%,86.4\%] & $+137\%$ \\
 Accuracy Recovery (Orchestrator) & 88.63\% ($\pm$0.04\%) & $+153\%$ \\
-MIA AUC (post-unlearning)        & 0.5009\tnote{a} & $\to$ 0.5 \\
+MIA AUC (post-unlearning)        & 0.5093\tnote{a} & $\to$ 0.5 \\
 Average Latency                  & $<$800~ms & Suitable for RT \\
 ZKP Constraints                  & 94,943 & $O(n)$ scalable \\
 False Positives                  & 0 & vs.\ 350--529 baselines \\
@@ -1794,7 +1794,7 @@ False Positives                  & 0 & vs.\ 350--529 baselines \\
 \end{tabular}
 \begin{tablenotes}[flushleft]\footnotesize
 %% FIX J: Removed Exp3 co-equal from Table 17 footnote.
-\item[a] SISA, $B=200$ bootstrap CI: [0.4409, 0.5563].
+\item[a] SISA, $B=200$ bootstrap CI: [0.4358, 0.5561].
 \end{tablenotes}
 \end{threeparttable}
 \caption{Performance Summary.}\label{tbl:perf_summary}
@@ -1806,7 +1806,7 @@ In the orchestrator simulation~\cite{Bourtoule2021}
 (Table~\ref{tbl:adversarial_summary}), accuracy dropped to 42\% under TDP
 and recovered to \textbf{88.63\%} ($\pm$0.04\%). In the model-agnostic MLP
 validation (Table~\ref{tbl:unlearning}), accuracy recovered from 76.6\% to
-\textbf{83.0\%} ($p=7.4\times10^{-5}$) with MIA AUC shifting to 0.5009
+\textbf{83.0\%} ($p=7.4\times10^{-5}$) with MIA AUC shifting to 0.5093
 ($B=200$) under SISA exact retraining.
 %% FIX K: Removed Exp3 co-equal parenthetical from Section 12.8.
 The MIA AUC is the model-agnostic comparison metric recommended in the
@@ -1851,7 +1851,7 @@ strategies is required for deployment-grade claims.
 \textbf{L3 --- Approximate unlearning instability.}
 GA exhibited catastrophic accuracy collapse ($\approx$50\%) and
 run-dependent MIA AUC (0.27--0.64)~\cite{Ginart2019}, precluding GDPR
-certification~\cite{Voigt2017}. SISA's $B=200$ CI [0.4409, 0.5563] brackets
+certification~\cite{Voigt2017}. SISA's $B=200$ CI [0.4358, 0.5561] brackets
 0.5 (Table~\ref{tbl:unlearning}). A more rigorous MIA evaluation~\cite{
 Shokri2017} would use multiple independently-trained shadow models to report
 between-model variance. Federated replay unlearning on the balanced
@@ -1906,7 +1906,7 @@ $p=0.074$ vs.\ BFT-FL, non-significant). The 94,943-gate circuit achieves
 ECC-based Chameleon Hashing~\cite{Ateniese2017} provides governed
 redactability satisfying GDPR Article~17~\cite{Voigt2017} and Recital~83.
 The Redact-then-Unlearn protocol~\cite{Bourtoule2021} recovers accuracy from
-76.6\% to 83.0\% ($p=7.4\times10^{-5}$) with MIA AUC 0.5009 ($B=200$)
+76.6\% to 83.0\% ($p=7.4\times10^{-5}$) with MIA AUC 0.5093 ($B=200$)
 bracketing random chance~\cite{Ginart2019}. Gradient Ascent collapses
 accuracy to $\approx$50\% with run-dependent MIA AUC, motivating SISA as
 the certified clinical unlearning protocol.
