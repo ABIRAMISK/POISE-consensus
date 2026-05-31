@@ -564,6 +564,7 @@ that $H = xG$ allows an authorised entity to find a collision: given new
 message $m_2$, solve $m_1 G + r_1 H = m_2 G + r_2 H$ for
 $r_2 = r_1 + (m_1 - m_2)x^{-1} \pmod{|\mathcal{G}|}$.
 
+\begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{../results/figures/fig_unlearning_comparison.png}
     \caption{Unlearning method comparison: post-accuracy and MIA AUC across SISA and
@@ -738,8 +739,10 @@ Bulletproofs & \cite{Boneh2018} & $O(n)$ & 0.0 & N/A & $\sim$700 & Yes &
 \end{tabular}}
 \end{table*}
 
-\begin{figure*}[!t]
+\begin{figure*}[t]
 \centering
+\caption{Cryptographic complexity and latency comparison.}
+\label{fig:crypto_complexity}
 \begin{subfigure}[t]{0.47\textwidth}
     \centering
     \begin{tikzpicture}
@@ -1114,8 +1117,10 @@ assigned fastest (BJJ) profile; isolation driven by $\varphi_{i,t}$,
 not $\tau$.}\label{tbl:stealthy_isolation}
 \end{table}
 
-\begin{figure*}[!t]
+\begin{figure*}[t]
 \centering
+\caption{Consolidated results: DQN isolation and MIA AUC comparison.}
+\label{fig:consolidated_results}
 \begin{subfigure}[t]{0.55\textwidth}
     \centering
     \begin{tikzpicture}
@@ -1220,8 +1225,10 @@ Seeds ($N$)                             & 20 \\
 \label{tbl:dqn_params}
 \end{table}
 
-\begin{figure*}[!t]
+\begin{figure*}[t]
 \centering
+\caption{System performance: DQN reward convergence and attack detection rates.}
+\label{fig:system_performance}
 \begin{subfigure}[t]{0.47\textwidth}
     \centering
     \begin{tikzpicture}
@@ -1236,8 +1243,6 @@ Seeds ($N$)                             & 20 \\
     \addlegendentry{secp256k1 Baseline}
     \end{axis}
     \end{tikzpicture}
-    \caption{DQN reward: $R_t=-50$ to $R_t=+10$ by Episode~50.}
-    \label{fig:dqn}
 \end{subfigure}\hfill
 \begin{subfigure}[t]{0.47\textwidth}
     \centering
@@ -1256,8 +1261,6 @@ Seeds ($N$)                             & 20 \\
     \addlegendentry{Layer~3 (DQN)}
     \end{axis}
     \end{tikzpicture}
-    \caption{ZKP: 100\% overt/boundary. Stealthy via behavioural isolation
-    (Table~\ref{tbl:stealthy_isolation}).}\label{fig:strategy_breakdown}
 \end{subfigure}
 \end{figure*}
 
