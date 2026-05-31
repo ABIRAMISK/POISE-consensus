@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-05-26T06:42:24.981334+00:00",
+  "generated_utc": "2026-05-31T13:24:00.379069+00:00",
   "release_order": [
     "results/publication_appendix.md",
     "results/publication_camera_ready_table.csv",
@@ -19,8 +19,5 @@
   "notes": [
     "Order is suitable for zip packaging and reviewer navigation.",
     "Top four files are presentation-friendly entry points."
-  ],
-  "_metadata": {
-    "source": "synthetic_precomputed"
-  }
+  ]
 }

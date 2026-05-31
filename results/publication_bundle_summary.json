@@ -1,5 +1,5 @@
 {
-  "bundle_generated_utc": "2026-05-26T06:42:24.981334+00:00",
+  "bundle_generated_utc": "2026-05-31T13:24:00.379069+00:00",
   "source_artifacts": {
     "limitations_batch_results_mixed": true,
     "exp6_federated_unlearning_real": true,
@@ -20,12 +20,12 @@
   "key_metrics": {
     "L5": {
       "total_samples": 30,
-      "zkp_pass_count": 0,
-      "zkp_fail_count": 30,
-      "block_rate": 1.0,
-      "missed_attack_rounds": 0,
-      "pre_isolation_exposure": 70,
-      "post_isolation_exposure": 2030
+      "zkp_pass_count": 5,
+      "zkp_fail_count": 25,
+      "block_rate": 0.8333333333333334,
+      "missed_attack_rounds": 5,
+      "pre_isolation_exposure": 542,
+      "post_isolation_exposure": 12120
     },
     "L3": {
       "clean_acc_mean": 0.6328502415458938,
@@ -52,19 +52,13 @@
       "top_feature_2": "episode_progress"
     },
     "L2": {
-      "n_nodes": 60,
-      "n_seeds": 30,
-      "convergence_rate": 1.0,
-      "convergence_wilson_ci_pct": [
-        88.65,
-        100.0
-      ],
-      "mean_isolation_episode": 93.8,
-      "mean_stealthy_greedy_rate_pct": 2.2526,
-      "random_baseline_pct": 1.6667
+      "n_nodes": null,
+      "n_seeds": null,
+      "convergence_rate": null,
+      "convergence_wilson_ci_pct": null,
+      "mean_isolation_episode": null,
+      "mean_stealthy_greedy_rate_pct": null,
+      "random_baseline_pct": null
     }
-  },
-  "_metadata": {
-    "source": "synthetic_precomputed"
   }
 }

@@ -1,6 +1,6 @@
 # Publication Appendix - Limitation Closure Evidence
 
-Generated UTC: 2026-05-26T06:42:24.981334+00:00
+Generated UTC: 2026-05-31T13:24:00.379069+00:00
 
 ## Included Artifacts
 - results/publication_bundle_summary.json
@@ -25,15 +25,15 @@ Generated UTC: 2026-05-26T06:42:24.981334+00:00
   SHAP is now computed on τ, φ, ψ, ρ, C, M, δ policy-state features.
 
 ## Key Metrics Snapshot
-- L2 convergence rate: 1.0
-- L2 Wilson CI (%): [88.65, 100.0]
+- L2 convergence rate: None
+- L2 Wilson CI (%): None
 - L3 federated replay accuracy mean: 0.6328502415458938
 - L3 SISA accuracy mean: 0.6135265700483092
 - L3 context: synthetic benchmark recovery in paper is 0.830, which exceeds this real-data federated run.
 - L3 shadow-model target attack AUC mean: 0.4583333333333333
 - L3 shadow-model target attack AUC CI95: [0.4275607638888888, 0.515625]
 - L3 shadow-model between-shadow std mean: 0.06795394104118051
-- L5 block rate: 1.0
+- L5 block rate: 0.8333333333333334
 - L6 adversarial ROC-AUC: 0.9848956095884526
 
 ## Suggested Paper Text (Section 12.10, L3)
