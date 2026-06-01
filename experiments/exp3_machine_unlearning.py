@@ -78,38 +78,9 @@ N_BOOTSTRAP  = 1000
 MIA_N_SHADOW = 200
 
 
-def make_medical_dataset():
-    # Load real CheXmask features from environment variable or command line argument
-    dataset_dir = os.environ.get("CHEXMASK_DATASET_DIR")
-    if not dataset_dir:
-        import sys
-        if len(sys.argv) > 1:
-            dataset_dir = sys.argv[1]
-        else:
-            raise RuntimeError("CHEXMASK_DATASET_DIR must be set via environment variable or command line argument")
-
-    if not os.path.isdir(dataset_dir):
-        raise RuntimeError(f"CheXmask dataset directory not found: {dataset_dir}")
-
+def load_chexmask_dataset(dataset_dir):
+    """Load CheXmask dataset by extracting features from mask files."""
     processor = CheXmaskProcessor(dataset_dir)
-
-    # Check if cached features exist
-    cache_path = "results/chexmask_features.npz"
-    if os.path.exists(cache_path):
-        print(f"[Dataset] Loading cached features from {cache_path}")
-        data = np.load(cache_path)
-        X, y = data['X'], data['y']
-        # Ensure we have exactly N_FEATURES features
-        if X.shape[1] != N_FEATURES:
-            print(f"[Warning] Cached features have {X.shape[1]} dimensions, expected {N_FEATURES}")
-            # Truncate or pad to N_FEATURES
-            if X.shape[1] > N_FEATURES:
-                X = X[:, :N_FEATURES]
-            else:
-                # Pad with zeros
-                padding = np.zeros((X.shape[0], N_FEATURES - X.shape[1]))
-                X = np.hstack([X, padding])
-        return X, y
 
     print(f"[Dataset] Extracting features from CheXmask dataset in {dataset_dir}")
 
@@ -117,7 +88,7 @@ def make_medical_dataset():
     features_list = []
     labels_list = []
 
-    # Get list of mask files and CSV files
+    # Try to load samples - we'll iterate through available files
     mask_files = processor._candidate_mask_files()
     csv_files = processor._candidate_csv_files()
 
@@ -170,12 +141,47 @@ def make_medical_dataset():
 
     # Save to cache
     os.makedirs("results", exist_ok=True)
+    cache_path = "results/chexmask_features.npz"
     np.savez(cache_path, X=X, y=y)
     print(f"[Dataset] Saved features to {cache_path}")
 
     # Shuffle the data
     perm = rng.permutation(len(y))
     return X[perm], y[perm]
+
+
+def make_medical_dataset():
+    # Load real CheXmask features from environment variable or command line argument
+    dataset_dir = os.environ.get("CHEXMASK_DATASET_DIR")
+    if not dataset_dir:
+        import sys
+        if len(sys.argv) > 1:
+            dataset_dir = sys.argv[1]
+        else:
+            raise RuntimeError("CHEXMASK_DATASET_DIR must be set via environment variable or command line argument")
+
+    if not os.path.isdir(dataset_dir):
+        raise RuntimeError(f"CheXmask dataset directory not found: {dataset_dir}")
+
+    cache_path = "results/chexmask_features.npz"
+    if os.path.exists(cache_path):
+        print(f"[Dataset] Loading cached features from {cache_path}")
+        data = np.load(cache_path)
+        X, y = data['X'], data['y']
+        # Ensure we have exactly N_FEATURES features
+        if X.shape[1] != N_FEATURES:
+            print(f"[Warning] Cached features have {X.shape[1]} dimensions, expected {N_FEATURES}")
+            # Truncate or pad to N_FEATURES
+            if X.shape[1] > N_FEATURES:
+                X = X[:, :N_FEATURES]
+            else:
+                # Pad with zeros
+                padding = np.zeros((X.shape[0], N_FEATURES - X.shape[1]))
+                X = np.hstack([X, padding])
+        return X, y
+    else:
+        print(f"[Dataset] Cache not found, extracting features from CheXmask dataset")
+        return load_chexmask_dataset(dataset_dir)
 
 
 def inject_tdp_attack(X_train, y_train):
@@ -299,6 +305,7 @@ def main():
     # ── Save ──────────────────────────────────────────────────────────────
     output = {
         "experiment": "machine_unlearning",
+        "dataset_source": "real_chexmask",
         "parameters": {
             "n_samples": N_SAMPLES, "n_features": N_FEATURES,
             "class_separation": CLASS_MEAN_1 - CLASS_MEAN_0,
@@ -326,10 +333,44 @@ def main():
             "significant":   bool(p_val < 0.05),
         },
     }
-    path = "results/machine_unlearning.json"
-    with open(path, "w") as f:
+    real_path = "results/machine_unlearning_real.json"
+    with open(real_path, "w") as f:
         json.dump(output, f, indent=2)
-    print(f"\nResults saved -> {path}")
+    print(f"\nReal CheXmask results saved -> {real_path}")
+
+    # Load synthetic results for comparison if available
+    synthetic_path = "results/machine_unlearning.json"
+    synthetic_data = None
+    if os.path.exists(synthetic_path):
+        try:
+            with open(synthetic_path, "r") as f:
+                synthetic_data = json.load(f)
+            print(f"Loaded synthetic results from {synthetic_path} for comparison")
+        except Exception as e:
+            print(f"Warning: Could not load synthetic results: {e}")
+
+    # Print side-by-side comparison table
+    print("\n" + "=" * 80)
+    print("SIDE-BY-SIDE COMPARISON: Real CheXmask vs Synthetic Results")
+    print("=" * 80)
+    if synthetic_data:
+        print(f"{'Metric':<30} {'Real CheXmask':<15} {'Synthetic':<15}")
+        print("-" * 80)
+        print(f"{'Clean Baseline Accuracy':<30} {acc_clean*100:<15.2f} {synthetic_data['accuracy']['clean_baseline']*100:<15.2f}")
+        print(f"{'Post-Attack Accuracy':<30} {acc_poisoned*100:<15.2f} {synthetic_data['accuracy']['post_attack']*100:<15.2f}")
+        print(f"{'Accuracy Drop (pp)':<30} {acc_drop*100:<15.2f} {synthetic_data['accuracy']['accuracy_drop_pp']:<15.2f}")
+        print(f"{'Post-Unlearning Accuracy':<30} {acc_recovered*100:<15.2f} {synthetic_data['accuracy']['post_unlearning']*100:<15.2f}")
+        print(f"{'Recovery Gap (pp)':<30} {acc_gap*100:<15.2f} {synthetic_data['accuracy']['recovery_gap_pp']:<15.2f}")
+        print(f"{'MIA AUC Before':<30} {mia_before:<15.4f} {synthetic_data['membership_inference']['auc_before']:<15.4f}")
+        print(f"{'MIA AUC After':<30} {mia_after:<15.4f} {synthetic_data['membership_inference']['auc_after']:<15.4f}")
+        print(f"{'MIA AUC Shift':<30} {mia_shift:<15.4f} {synthetic_data['membership_inference']['auc_shift']:<15.4f}")
+        print(f"{'Bootstrap CI Lower':<30} {ci_lo*100:<15.2f} {synthetic_data['accuracy']['bootstrap_ci95'][0]*100:<15.2f}")
+        print(f"{'Bootstrap CI Upper':<30} {ci_hi*100:<15.2f} {synthetic_data['accuracy']['bootstrap_ci95'][1]*100:<15.2f}")
+        print(f"{'Paired t-test p-value':<30} {p_val:<15.6f} {synthetic_data['statistical_test']['p_value']:<15.6f}")
+        print(f"{'Statistically Significant':<30} {str(bool(p_val < 0.05)):<15} {str(synthetic_data['statistical_test']['significant']):<15}")
+    else:
+        print("No synthetic results found for comparison. Run the original experiment first to generate results/machine_unlearning.json")
+    print("=" * 80)
 
     # --- LaTeX table ---------------------------------------------------
     print("\n% --- LaTeX Table (paste into paper) --------------------------------")
