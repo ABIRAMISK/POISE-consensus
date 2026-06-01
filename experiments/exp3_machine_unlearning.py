@@ -38,12 +38,17 @@ Run: python exp3_machine_unlearning.py
 import numpy as np
 import json
 import os
+import sys
 import warnings
 from scipy import stats
 from sklearn.neural_network import MLPClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, roc_auc_score
 from sklearn.preprocessing import StandardScaler
+
+# Add parent directory to path to import ai_agent
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from ai_agent.chexmask_processor import CheXmaskProcessor
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
@@ -74,12 +79,101 @@ MIA_N_SHADOW = 200
 
 
 def make_medical_dataset():
-    n0 = N_SAMPLES // 2
-    n1 = N_SAMPLES - n0
-    X0 = rng.normal(CLASS_MEAN_0, CLASS_STD, (n0, N_FEATURES))
-    X1 = rng.normal(CLASS_MEAN_1, CLASS_STD, (n1, N_FEATURES))
-    X  = np.vstack([X0, X1])
-    y  = np.array([0]*n0 + [1]*n1)
+    # Load real CheXmask features from environment variable or command line argument
+    dataset_dir = os.environ.get("CHEXMASK_DATASET_DIR")
+    if not dataset_dir:
+        import sys
+        if len(sys.argv) > 1:
+            dataset_dir = sys.argv[1]
+        else:
+            raise RuntimeError("CHEXMASK_DATASET_DIR must be set via environment variable or command line argument")
+
+    if not os.path.isdir(dataset_dir):
+        raise RuntimeError(f"CheXmask dataset directory not found: {dataset_dir}")
+
+    processor = CheXmaskProcessor(dataset_dir)
+
+    # Check if cached features exist
+    cache_path = "results/chexmask_features.npz"
+    if os.path.exists(cache_path):
+        print(f"[Dataset] Loading cached features from {cache_path}")
+        data = np.load(cache_path)
+        X, y = data['X'], data['y']
+        # Ensure we have exactly N_FEATURES features
+        if X.shape[1] != N_FEATURES:
+            print(f"[Warning] Cached features have {X.shape[1]} dimensions, expected {N_FEATURES}")
+            # Truncate or pad to N_FEATURES
+            if X.shape[1] > N_FEATURES:
+                X = X[:, :N_FEATURES]
+            else:
+                # Pad with zeros
+                padding = np.zeros((X.shape[0], N_FEATURES - X.shape[1]))
+                X = np.hstack([X, padding])
+        return X, y
+
+    print(f"[Dataset] Extracting features from CheXmask dataset in {dataset_dir}")
+
+    # Extract resilience vectors from multiple samples
+    features_list = []
+    labels_list = []
+
+    # Get list of mask files and CSV files
+    mask_files = processor._candidate_mask_files()
+    csv_files = processor._candidate_csv_files()
+
+    total_samples = len(mask_files) + len(csv_files)
+    if total_samples == 0:
+        raise RuntimeError(f"No CheXmask dataset files found in {dataset_dir}. "
+                          f"Supported formats: .npy, .npz, .png, .jpg, .jpeg, or CSV with RLE masks.")
+
+    print(f"[Dataset] Found {len(mask_files)} mask files and {len(csv_files)} CSV files")
+
+    # Process mask files
+    for i, mask_file in enumerate(mask_files):
+        try:
+            mask, _ = processor.load_chexmask_entry(sample_index=i)
+            # Extract 5-dimensional resilience vector
+            resilience_vector = processor.extract_resilience_vector(mask, vector_dim=N_FEATURES)
+            features_list.append(resilience_vector)
+            # Assign binary label based on file index parity to ensure two classes
+            labels_list.append(i % 2)
+        except Exception as e:
+            print(f"[Warning] Skipping {mask_file}: {e}")
+            continue
+
+    # Process CSV files (each CSV represents one sample)
+    for i, csv_file in enumerate(csv_files):
+        try:
+            mask, _ = processor._load_chexmask_entry_from_csv(sample_index=0)
+            resilience_vector = processor.extract_resilience_vector(mask, vector_dim=N_FEATURES)
+            features_list.append(resilience_vector)
+            labels_list.append((len(mask_files) + i) % 2)
+        except Exception as e:
+            print(f"[Warning] Skipping {csv_file}: {e}")
+            continue
+
+    if len(features_list) == 0:
+        raise RuntimeError("Failed to extract any valid features from the dataset")
+
+    X = np.array(features_list, dtype=np.float32)
+    y = np.array(labels_list, dtype=np.int32)
+
+    # Ensure we have exactly N_FEATURES
+    if X.shape[1] != N_FEATURES:
+        if X.shape[1] > N_FEATURES:
+            X = X[:, :N_FEATURES]
+        else:
+            padding = np.zeros((X.shape[0], N_FEATURES - X.shape[1]))
+            X = np.hstack([X, padding])
+
+    print(f"[Dataset] Extracted {len(X)} samples with {X.shape[1]} features each")
+
+    # Save to cache
+    os.makedirs("results", exist_ok=True)
+    np.savez(cache_path, X=X, y=y)
+    print(f"[Dataset] Saved features to {cache_path}")
+
+    # Shuffle the data
     perm = rng.permutation(len(y))
     return X[perm], y[perm]
 
@@ -235,10 +329,10 @@ def main():
     path = "results/machine_unlearning.json"
     with open(path, "w") as f:
         json.dump(output, f, indent=2)
-    print(f"\nResults saved → {path}")
+    print(f"\nResults saved -> {path}")
 
-    # ── LaTeX table ───────────────────────────────────────────────────────
-    print("\n% ── LaTeX Table (paste into paper) ────────────────────────────")
+    # --- LaTeX table ---------------------------------------------------
+    print("\n% --- LaTeX Table (paste into paper) --------------------------------")
     print(r"\begin{table}[h]")
     print(r"\caption{Machine Unlearning Empirical Validation. "
           r"MIA AUC shift toward 0.5 indicates effective forgetting "
